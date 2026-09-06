@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>صدور کارت آزمایشی</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/admin/cards">LAB/9999</a>
+    <nav><a href="/admin">داشبورد</a><a href="/pay">درگاه پرداخت</a></nav>
+  </header>
+  <main class="shell">
+    <div class="page-heading">
+      <div><span class="eyebrow">LOCAL CRYPTO LAB</span><h1>صدور کارت خیالی</h1></div>
+      <span class="lab-badge">فقط 127.0.0.1</span>
+    </div>
+
+    {% if issued %}
+    <section class="notice success" aria-live="polite">
+      <h2>کارت صادر شد</h2>
+      <p>این توکن فقط همین یک‌بار نمایش داده می‌شود و تا ۱۰ دقیقه معتبر است.</p>
+      <div class="token-box" dir="ltr">{{ issued.activation_token }}</div>
+      <code dir="ltr">python client.py activate {{ issued.activation_token }}</code>
+      <p class="muted">اگر همین کلاینت کارت فعال دیگری دارد و می‌خواهید آن را عمداً جایگزین کنید:</p>
+      <code dir="ltr">python client.py activate {{ issued.activation_token }} --replace</code>
+    </section>
+    {% endif %}
+    {% if error %}<section class="notice danger">{{ error }}</section>{% endif %}
+
+    <section class="panel split">
+      <div>
+        <span class="eyebrow">ISSUER ADMIN</span>
+        <h2>کارت جدید</h2>
+        <p class="muted">همه مشخصات کارت و کلید داخلی توسط صادرکننده محلی ساخته می‌شود.</p>
+      </div>
+      <form method="post" action="/admin/cards" class="form-grid">
+        <label>نام<input name="first_name" maxlength="50" required autocomplete="off"></label>
+        <label>نام خانوادگی<input name="last_name" maxlength="50" required autocomplete="off"></label>
+        <label>اعتبار آزمایشی
+          <select name="validity_years"><option value="1">۱ سال</option><option value="3" selected>۳ سال</option><option value="5">۵ سال</option></select>
+        </label>
+        <button type="submit">صدور کارت نامحدود آزمایشی</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>کارت‌ها</h2><span>{{ cards|length }} کارت</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>دارنده</th><th>شماره ماسک‌شده</th><th>انقضا</th><th>وضعیت</th><th>فعال‌سازی</th><th></th></tr></thead>
+        <tbody>
+        {% for card in cards %}
+          <tr>
+            <td>{{ card.first_name }} {{ card.last_name }}</td>
+            <td dir="ltr">{{ card.masked_card_number }}</td>
+            <td dir="ltr">{{ '%02d'|format(card.expiry_month) }}/{{ card.expiry_year }}</td>
+            <td><span class="status {{ card.effective_status }}">{{ card.effective_status }}</span></td>
+            <td dir="ltr">{{ card.activated_at or '—' }}</td>
+            <td>{% if card.status != 'revoked' %}<form method="post" action="/admin/cards/{{ card.card_id }}/revoke"><button class="button-danger" type="submit">لغو</button></form>{% endif %}</td>
+          </tr>
+        {% else %}<tr><td colspan="6" class="empty">هنوز کارتی صادر نشده است.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  </main>
+</body>
+</html>

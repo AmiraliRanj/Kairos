@@ -1,0 +1,6 @@
+interface:
+  display_name: "Dynamic CVV DH Simulation"
+  short_description: "Build the X25519-provisioned virtual card and payment lab"
+  default_prompt: "Inspect the repository, preserve the X25519/HKDF/AEAD and HMAC boundaries, implement the smallest complete vertical slice, and run the security tests."
+policy:
+  allow_implicit_invocation: true

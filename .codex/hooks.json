@@ -1,0 +1,32 @@
+{
+  "description": "Local-only guardrails and completion validation for the Dynamic CVV DH simulation.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/pre_tool_use_guard.py\"",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$r=(git rev-parse --show-toplevel); python (Join-Path $r '.codex/hooks/pre_tool_use_guard.py')\"",
+            "timeout": 20,
+            "statusMessage": "Checking local-only policy"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/validate_on_stop.py\"",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$r=(git rev-parse --show-toplevel); python (Join-Path $r '.codex/hooks/validate_on_stop.py')\"",
+            "timeout": 180,
+            "statusMessage": "Running project validation"
+          }
+        ]
+      }
+    ]
+  }
+}
