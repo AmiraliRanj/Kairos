@@ -34,9 +34,14 @@
 - both services run on one local computer
 - HTTP loopback is not equivalent to authenticated TLS
 - local files are not secure elements
+- encryption protects provisioning transport, not JSON/SQLite at rest; Base64
+  does not protect stored keys. POSIX sensitive files use 0600 from creation;
+  Windows ACL hardening is not implemented or claimed
 - malware with user-level file access may clone the virtual card
 - a three-digit CVV has only 1000 possible values
 - a captured current CVV can be replayed during its active time slot
+- a lost activation response or local save failure can leave a consumed token
+  without usable client state; acknowledgment/recovery needs a separate design
 - the demo does not bind CVV to merchant, amount, or order
 - unlimited balance is fictional
 - no real settlement, authorization network, PCI scope, EMV, CVV2, Shetab,
@@ -46,6 +51,9 @@
 ## Required mitigations
 
 - loopback-only bind
+- loopback remains a deployment requirement, not caller authentication; the
+  local admin has no login/CSRF boundary and configurable client URLs must stay
+  local. The command/source hooks are guardrails, not a network sandbox
 - one-time, short-lived activation tokens
 - X25519 + HKDF + authenticated encryption
 - current-slot-only CVV verification

@@ -7,7 +7,7 @@ import sys
 
 BLOCK_RULES: list[tuple[re.Pattern[str], str]] = [
     (
-        re.compile(r"(?i)(--host\s+0\.0\.0\.0|host\s*=\s*['\"]0\.0\.0\.0['\"])"),
+        re.compile(r"(?i)(--host(?:\s+|=)['\"]?(?:0\.0\.0\.0|::)(?=[\s'\"]|$)|host\s*=\s*['\"](?:0\.0\.0\.0|::)['\"])"),
         "This repository is local-only. Bind services to 127.0.0.1, not 0.0.0.0.",
     ),
     (
@@ -38,11 +38,13 @@ def main() -> int:
     except Exception:
         return 0
 
+    if not isinstance(payload, dict):
+        return 0
     tool_input = payload.get("tool_input")
     if not isinstance(tool_input, dict):
         return 0
 
-    command = tool_input.get("command")
+    command = tool_input.get("command", tool_input.get("cmd"))
     if not isinstance(command, str):
         return 0
 

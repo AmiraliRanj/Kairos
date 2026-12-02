@@ -94,6 +94,10 @@ The client must never call an issuer endpoint to fetch the current CVV.
 
 ## Cryptographic terminology
 
+`CRYPTO_PROTOCOL.md` is the authoritative wire-format and cryptographic
+specification; `docs/EMBEDDED_COMPATIBILITY.md` and its JSON fixtures describe
+the unchanged dynamic-code contract for future independent implementations.
+
 Keep these values distinct:
 
 - `client_private_key`: X25519 private key generated and retained by client
@@ -426,9 +430,14 @@ transactions
 
 Never add a submitted-CVV column.
 
-For version 1, server-side and client-side secrets may be stored in local files
-or SQLite with strict permissions, but document that this is not secure
-hardware. Never commit runtime databases, keys, or client state.
+For version 1, secrets are encrypted in transit but stored without encryption
+at rest in local JSON/SQLite (Base64 is an encoding, not encryption). On POSIX,
+sensitive regular files must be created with mode 0600; do not write a broader
+temporary file and restrict it afterward. Windows ACL hardening is not
+implemented; rely on an appropriately restricted local user directory and do
+not claim equivalent protection. This is not secure hardware. Never commit
+runtime databases, keys, or client state. Public synthetic compatibility vectors
+are test fixtures, not runtime secrets.
 
 ## Local-only requirements
 
@@ -533,8 +542,8 @@ Application tests:
 
 - Read repository guidance before editing.
 - Inspect the current implementation and current diff.
-- Replace the legacy direct-secret provisioning flow; do not preserve it for
-  compatibility.
+- The legacy direct-secret provisioning flow was already replaced. This is a
+  historical migration instruction; never reintroduce it for compatibility.
 - Build complete vertical slices.
 - Run the relevant tests after each meaningful change.
 - Never claim a test ran unless it actually ran.

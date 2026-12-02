@@ -125,6 +125,7 @@ Canonical JSON, UTF-8:
 ```json
 {
   "protocol_version": "dcvv-provision-v1",
+  "activation_id": "ACT-...",
   "card_id": "CARD-...",
   "first_name": "TEST",
   "last_name": "USER",
@@ -138,8 +139,11 @@ Canonical JSON, UTF-8:
 }
 ```
 
-The plaintext object must exist only in server process memory before
-encryption and client process memory after decryption.
+During transport, the plaintext object exists in server memory before encryption
+and client memory after decryption; it must never be an unencrypted API payload.
+Version 1 also persists its secret fields locally in JSON/SQLite without at-rest
+encryption. Base64 storage is not encryption. POSIX file permissions are 0600;
+equivalent Windows ACL hardening is not implemented.
 
 ## Authenticated additional data
 
@@ -214,6 +218,11 @@ copies of the secret.
 
 Version 1 accepts only the current time slot.
 
+Payment input must be exactly three ASCII digits `[0-9]`; reject other scripts
+and malformed values before comparison, without digit normalization. Portable
+fixtures for this unchanged calculation are in `docs/dynamic_code_vectors.json`,
+with byte-level interpretation in `docs/EMBEDDED_COMPATIBILITY.md`.
+
 Use:
 
 ```python
@@ -228,7 +237,8 @@ Never log the submitted or expected CVV.
 - server X25519 private key is ephemeral per activation
 - transport key exists only during activation
 - card secret persists for card lifetime on client and issuer
-- activation token is destroyed on successful activation
+- the raw activation token is never stored by the issuer; successful activation
+  marks its retained hash record consumed (browser/CLI copies are not erased)
 - revocation stops payment but does not attempt to remotely erase client data
 
 ## Important limitation

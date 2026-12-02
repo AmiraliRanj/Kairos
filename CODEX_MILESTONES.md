@@ -1,5 +1,10 @@
 # Codex Milestone Prompts
 
+The initial software vertical slice is implemented. Software baseline
+stabilization adds deterministic refresh, ASCII CVV validation, POSIX file
+permissions, repaired hooks, and portable dynamic-code vectors. The milestones
+below remain separate work; none authorize firmware or protocol changes.
+
 ## Milestone 2: harden local secret storage
 
 ```text
@@ -16,9 +21,10 @@ Never send storage keys to the browser. Add migration and tamper tests.
 ```text
 Use the $dynamic-cvv-dh-simulation skill.
 
-Improve /admin and /admin/cards with card lifecycle controls, activation
-expiry display, revoke controls, searchable transactions, and an educational
-protocol timeline. Preserve every secret-exposure boundary and rerun all
+Extend the existing /admin and /admin/cards pages with activation expiry
+display, searchable transactions, and an educational protocol timeline.
+Preserve the already implemented issuance, revoke controls, card-state counts,
+and transaction table. Preserve every secret-exposure boundary and rerun all
 security tests.
 ```
 
@@ -44,3 +50,13 @@ the full local browser flow: issue, activate, view dynamic CVV, pay, decline,
 lock, and revoke. Keep the existing pytest suite as the source of truth for
 cryptographic behavior.
 ```
+
+## Next design milestone: educational hardware architecture
+
+Design only after the software baseline is stable. The intended UX direction
+is QR/bootstrap identity + BLE local provisioning + authenticated secure key
+establishment. Define trust, pairing, recovery, time synchronization, local
+issuer connectivity, and device storage before choosing implementation details.
+USB/serial provisioning is not an approved final design. Use the existing JSON
+compatibility fixtures; preserve the dynamic-code algorithm and current-slot
+window. Firmware and any activation-protocol changes require separate approval.

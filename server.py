@@ -71,7 +71,7 @@ class PaymentRequest(BaseModel):
     expiry_month: int = Field(ge=1, le=12)
     expiry_year: int = Field(ge=2020, le=2200)
     amount: str = Field(min_length=1, max_length=30)
-    dynamic_cvv: str = Field(pattern=r"^\d{3}$")
+    dynamic_cvv: str = Field(min_length=3, max_length=3, pattern=r"^[0-9]{3}$")
     merchant_id: str = Field(default="LOCAL-MERCHANT", min_length=1, max_length=64)
     order_id: str = Field(default_factory=lambda: f"ORDER-{uuid.uuid4().hex[:12].upper()}", min_length=1, max_length=64)
 
@@ -403,6 +403,10 @@ def create_app(db_path: str | Path = DB_PATH, now_fn: Callable[[], int] = _now) 
     application.state.db_path = resolved_db_path
     application.state.now_fn = now_fn
     application.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
+    @application.get("/", include_in_schema=False)
+    def issuer_home() -> RedirectResponse:
+        return RedirectResponse(url="/admin/cards", status_code=303)
 
     @application.exception_handler(RequestValidationError)
     async def validation_handler(request: Request, _: RequestValidationError) -> JSONResponse:

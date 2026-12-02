@@ -1,5 +1,10 @@
 # First Codex Task
 
+Historical initial-build prompt: its vertical slice and legacy migration are
+already implemented. Use this as acceptance context, not an instruction to
+rebuild the application. For current work, follow the requested milestone and
+the authoritative wire specification in `CRYPTO_PROTOCOL.md`.
+
 Use the `$dynamic-cvv-dh-simulation` skill.
 
 Read these files before editing:
@@ -11,9 +16,8 @@ Read these files before editing:
 - `README.md`
 - the current `server.py` and `client.py`
 
-The current starter may contain a legacy endpoint that returns a card secret
-directly. Remove that architecture. Do not preserve direct-secret provisioning
-for compatibility.
+The original starter could return a card secret directly. That architecture
+has been removed; do not reintroduce direct-secret provisioning for compatibility.
 
 ## Goal
 
@@ -201,9 +205,11 @@ Add and run deterministic tests covering at least:
 Run:
 
 ```powershell
-python -m compileall -q .
-python -m pytest -q
+'{}' | python -B .codex/hooks/validate_on_stop.py
 ```
+
+The validator selects `.venv` when present and checks syntax/tests without
+repository caches.
 
 Then manually exercise one full flow:
 

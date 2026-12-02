@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
-from typing import Iterable
 
 
 SENSITIVE_TRACKED_PATTERNS = (
@@ -15,7 +15,43 @@ SENSITIVE_TRACKED_PATTERNS = (
     "cards.db",
     ".pem",
     ".key",
+    ".secret",
+    ".env",
 )
+
+IGNORED_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache"}
+
+
+def repository_python(root: Path) -> str:
+    candidates = (root / ".venv" / "Scripts" / "python.exe", root / ".venv" / "bin" / "python")
+    for candidate in candidates:
+        if candidate.is_file():
+            # Do not resolve symlinks: Python needs the venv path to select it.
+            return str(candidate.absolute())
+    return sys.executable
+
+
+def source_files(root: Path):
+    for directory, directories, filenames in os.walk(root):
+        directories[:] = [name for name in directories if name not in IGNORED_DIRS]
+        for name in filenames:
+            yield Path(directory) / name
+
+
+def syntax_command(interpreter: str) -> list[str]:
+    # compile() checks executable Python syntax without creating bytecode files.
+    script = (
+        "import os, pathlib, tokenize; "
+        f"ignored = {sorted(IGNORED_DIRS)!r}\n"
+        "for directory, directories, filenames in os.walk('.'):\n"
+        " directories[:] = [name for name in directories if name not in ignored]\n"
+        " for name in filenames:\n"
+        "  if name.endswith('.py'):\n"
+        "   path = pathlib.Path(directory) / name\n"
+        "   with tokenize.open(path) as source:\n"
+        "    compile(source.read(), str(path), 'exec')\n"
+    )
+    return [interpreter, "-B", "-c", script]
 
 
 def find_root(start: Path) -> Path:
@@ -27,13 +63,14 @@ def find_root(start: Path) -> Path:
 
 
 def run(command: list[str], cwd: Path) -> tuple[int, str]:
-    completed = subprocess.run(
-        command,
-        cwd=cwd,
-        text=True,
-        capture_output=True,
-        check=False,
-    )
+    environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    try:
+        completed = subprocess.run(
+            command, cwd=cwd, text=True, capture_output=True, check=False,
+            env=environment, timeout=120,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 1, f"Validation command could not complete: {type(exc).__name__}"
     combined = "\n".join(
         value.strip()
         for value in (completed.stdout, completed.stderr)
@@ -51,7 +88,7 @@ def truncate(text: str, limit: int = 5000) -> str:
 def tracked_sensitive_files(root: Path) -> list[str]:
     code, output = run(["git", "ls-files"], root)
     if code != 0:
-        return []
+        return ["Unable to inspect tracked files with git ls-files"]
     findings: list[str] = []
     for line in output.splitlines():
         normalized = line.replace("\\", "/").lower()
@@ -62,23 +99,21 @@ def tracked_sensitive_files(root: Path) -> list[str]:
 
 def source_locality_findings(root: Path) -> list[str]:
     findings: list[str] = []
-    allowed_suffixes = {".py", ".md", ".json", ".toml", ".yaml", ".yml"}
-    ignored_dirs = {".git", ".venv", "venv", "__pycache__", ".pytest_cache"}
-    needles = ("--host 0.0.0.0", '"0.0.0.0"', "'0.0.0.0'")
+    allowed_suffixes = {".py", ".md", ".json", ".toml", ".yaml", ".yml", ".js", ".html", ".css", ".sh", ".ps1"}
+    # Assemble test data rather than embedding a forbidden command in this scanner.
+    wildcard = re.escape(".".join(["0"] * 4))
+    pattern = re.compile(r"--host(?:\s+|=)[\"']?(?:" + wildcard + r"|::)(?=[\s\"']|$)|[\"'](?:" + wildcard + r"|::)[\"']")
 
-    for path in root.rglob("*"):
+    for path in source_files(root):
         if not path.is_file() or path.suffix.lower() not in allowed_suffixes:
-            continue
-        if any(part in ignored_dirs for part in path.parts):
             continue
         try:
             text = path.read_text(encoding="utf-8")
-        except Exception:
+        except (OSError, UnicodeError):
+            findings.append(f"{path.relative_to(root)} could not be inspected")
             continue
-        for needle in needles:
-            if needle in text:
-                findings.append(f"{path.relative_to(root)} contains {needle}")
-                break
+        if pattern.search(text):
+            findings.append(f"{path.relative_to(root)} contains a wildcard bind address")
     return findings
 
 
@@ -104,17 +139,17 @@ def main() -> int:
     except Exception:
         payload = {}
 
+    if not isinstance(payload, dict):
+        payload = {}
     root = find_root(Path(payload.get("cwd") or os.getcwd()))
     already_continued = bool(payload.get("stop_hook_active"))
 
     failures: list[str] = []
 
-    compile_code, compile_output = run(
-        [sys.executable, "-m", "compileall", "-q", "."],
-        root,
-    )
+    interpreter = repository_python(root)
+    compile_code, compile_output = run(syntax_command(interpreter), root)
     if compile_code != 0:
-        failures.append("compileall failed:\n" + truncate(compile_output))
+        failures.append("Python syntax validation failed:\n" + truncate(compile_output))
 
     tests_dir = root / "tests"
     if not tests_dir.exists():
@@ -124,14 +159,14 @@ def main() -> int:
         )
     else:
         test_code, test_output = run(
-            [sys.executable, "-m", "pytest", "-q"],
+            [interpreter, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider"],
             root,
         )
         if test_code != 0:
             failures.append("pytest failed:\n" + truncate(test_output))
 
     diff_code, diff_output = run(["git", "diff", "--check"], root)
-    if diff_code not in (0, 128):
+    if diff_code != 0:
         failures.append("git diff --check failed:\n" + truncate(diff_output))
 
     sensitive = tracked_sensitive_files(root)

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "author": "Kairos local lab",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "board-ssd1306", "id": "oled", "top": -120, "left": 250, "attrs": { "i2cAddress": "0x3c" } },
+    { "type": "wokwi-ds1307", "id": "rtc", "top": 120, "left": 250, "attrs": { "initTime": "now" } },
+    { "type": "wokwi-pushbutton", "id": "button", "top": 260, "left": 0, "attrs": { "color": "green" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:3V3", "oled:VCC", "red", [] ],
+    [ "esp:GND.1", "oled:GND", "black", [] ],
+    [ "esp:21", "oled:SDA", "green", [] ],
+    [ "esp:22", "oled:SCL", "blue", [] ],
+    [ "esp:5V", "rtc:5V", "red", [] ],
+    [ "esp:GND.2", "rtc:GND", "black", [] ],
+    [ "esp:21", "rtc:SDA", "green", [] ],
+    [ "esp:22", "rtc:SCL", "blue", [] ],
+    [ "esp:27", "button:1.l", "orange", [] ],
+    [ "esp:GND.3", "button:2.l", "black", [] ]
+  ],
+  "dependencies": {}
+}

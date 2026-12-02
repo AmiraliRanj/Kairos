@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -65,13 +66,17 @@ def api_request(method: str, url: str, payload: dict[str, Any] | None = None) ->
 
 def save_state(state: dict[str, Any], state_path: Path = STATE_PATH) -> None:
     state_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = state_path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(state, ensure_ascii=False, sort_keys=True), encoding="utf-8")
-    if os.name != "nt":
-        os.chmod(temporary, 0o600)
-    temporary.replace(state_path)
-    if os.name != "nt":
-        os.chmod(state_path, 0o600)
+    # On POSIX mkstemp creates mode 0600 before any secret is written.
+    descriptor, name = tempfile.mkstemp(prefix=f".{state_path.name}.", suffix=".tmp", dir=state_path.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(state, stream, ensure_ascii=False, sort_keys=True)
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary.replace(state_path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def load_state(state_path: Path = STATE_PATH) -> dict[str, Any] | None:
@@ -225,14 +230,15 @@ def create_client_app(
     status_requester: Callable[[str, str, dict[str, Any] | None], dict[str, Any]] = api_request,
 ) -> FastAPI:
     resolved_state_path = Path(state_path)
-    status_cache = {"last_check": 0.0}
+    status_cache = {"last_check": None}
 
     def current_state() -> dict[str, Any] | None:
         state = load_state(resolved_state_path)
         if state is None:
             return None
         monotonic_now = time.monotonic()
-        if monotonic_now - status_cache["last_check"] >= 2:
+        last_check = status_cache["last_check"]
+        if last_check is None or monotonic_now - last_check >= 2:
             state = refresh_card_status(
                 state,
                 state_path=resolved_state_path,
