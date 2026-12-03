@@ -1,7 +1,10 @@
 <div align="center">
 
-<!-- Logo placeholder: replace this line with the project SVG when available. -->
-<sub>Logo placeholder · future SVG</sub>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/kairos-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/kairos.svg">
+  <img alt="Kairos logo" src="assets/kairos.svg" width="150">
+</picture>
 
 # Kairos
 
