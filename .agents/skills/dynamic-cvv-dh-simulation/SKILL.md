@@ -94,7 +94,7 @@ Use `cryptography` primitives, not custom crypto.
 - payment UI
 - admin dashboard
 - lockout and revocation
-- Persian RTL
+- English, left-to-right UI
 - local-lab labels
 - no real bank branding
 - loopback-only services

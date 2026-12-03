@@ -21,7 +21,7 @@ class KairosTests(unittest.TestCase):
 
     def test_malformed_and_leading_zero(self):
         v = Validator()
-        self.assertEqual(v.check("۱۲۳", 30), "MALFORMED")
+        self.assertEqual(v.check("\u06f1\u06f2\u06f3", 30), "MALFORMED")
         slot = next(i for i in range(1000) if code_for_slot(i).startswith("0"))
         self.assertEqual(v.check(code_for_slot(slot), slot * 30), "APPROVED")
 

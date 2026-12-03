@@ -1,7 +1,7 @@
-# نمای کارت روی OLED در Wokwi
+# Kairos card presentation on OLED
 
-این نسخهٔ نمایشی جداگانه برای رسم طرح سادهٔ کارت روی نمایشگر ۱۲۸×۶۴ و نمایش کد و شمارش معکوس firmware آزمایشی آماده شده است. در نمودار ESP32، RTC و سیم‌ها مخفی تنظیم شده‌اند و دکمهٔ SHOW نمایان است. بدنهٔ کارت یا مدار فیزیکی واقعی شبیه‌سازی نشده است. نمای کامل مدار اصلی در [پروژهٔ سخت‌افزاری](../kairos-wokwi/) محفوظ است.
+This separate presentation variant is designed to draw a simple card on the existing 128×64 OLED, displaying the experimental firmware's code and countdown. The diagram hides the ESP32, RTC and wires while leaving the SHOW button visible. It does not simulate a physical card body. The [complete circuit](../kairos-wokwi/) is preserved separately.
 
-سه فایل `sketch.ino`، `diagram.json` و `libraries.txt` این پوشه را در یک پروژهٔ جدید Wokwi جایگزین کنید. با شروع شبیه‌سازی و فشار دکمه، کارت به مدت ۱۵ ثانیه نمایش داده می‌شود. کلید مصنوعی عمومی و تبدیل ساعت ثابت تهران همان محدودیت‌های [نمونهٔ اصلی](../kairos-wokwi/README.md) را دارند. زمان کند شبیه‌سازی ممکن است با اعتبارسنج مستقل اختلاف پیدا کند.
+Copy `sketch.ino`, `diagram.json` and `libraries.txt` into a new Wokwi project. The intended behavior is to display the card for 15 seconds after pressing SHOW. The public synthetic key and fixed Tehran clock adjustment retain the [original prototype's limitations](../kairos-wokwi/README.md). Simulation slowdown can cause drift from the separate validator.
 
-**وضعیت آزمون:** این نمای جداگانه هنوز در Wokwi اجرا و صحت کارکرد قطعات مخفی‌شده در آن تأیید نشده است. تصویری که در گفتگو دیده شد تنها چیدمان OLED و دکمه را نشان داد، نه نتیجهٔ اجرای firmware. موفقیت آزمون‌های Python معادل تأیید این نما نیست.
+**Test status:** This variant has not been run and verified in Wokwi, including the behavior of hidden components. A prior screenshot showed only the OLED and button layout, not a successful firmware run. Passing Python tests does not verify this view.

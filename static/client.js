@@ -13,10 +13,10 @@
       status.className = `status ${card.status}`;
       const stateMessage = document.querySelector("#card-state-message");
       if (card.status === "revoked") {
-        stateMessage.textContent = "این کارت توسط صادرکننده لغو شده است.";
+        stateMessage.textContent = "This card has been revoked by the issuer.";
         stateMessage.hidden = false;
       } else if (card.status === "locked") {
-        stateMessage.textContent = "این کارت موقتاً قفل شده است.";
+        stateMessage.textContent = "This card is temporarily locked.";
         stateMessage.hidden = false;
       } else {
         stateMessage.hidden = true;

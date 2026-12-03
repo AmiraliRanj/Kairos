@@ -1,27 +1,27 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>درگاه پرداخت خیالی</title><link rel="stylesheet" href="/static/app.css">
+  <title>Fictional payment gateway</title><link rel="stylesheet" href="/static/app.css">
 </head>
 <body class="payment-bg">
-  <header class="topbar"><a class="brand" href="/pay">LOCAL/PAY</a><nav><a href="/admin">داشبورد صادرکننده</a></nav></header>
+  <header class="topbar"><a class="brand" href="/pay">LOCAL/PAY</a><nav><a href="/admin">Issuer dashboard</a></nav></header>
   <main class="payment-shell">
     <section class="order-card">
-      <span class="eyebrow">DEMO ORDER</span><h1>خرید آزمایشی</h1>
-      <dl><div><dt>پذیرنده</dt><dd>فروشگاه خیالی محلی</dd></div><div><dt>شناسه سفارش</dt><dd dir="ltr" id="order-label">LOCAL-ORDER</dd></div></dl>
-      <p class="warning">این صفحه به هیچ بانک یا شبکه پرداخت واقعی متصل نیست.</p>
+      <span class="eyebrow">DEMO ORDER</span><h1>Demo purchase</h1>
+      <dl><div><dt>Merchant</dt><dd>Fictional local store</dd></div><div><dt>Order ID</dt><dd dir="ltr" id="order-label">LOCAL-ORDER</dd></div></dl>
+      <p class="warning">This page is not connected to a real bank or payment network.</p>
     </section>
     <section class="pay-card">
       <div id="payment-form-wrap">
-        <span class="lab-badge">شبیه‌سازی محلی</span><h2>اطلاعات کارت 9999</h2>
+        <span class="lab-badge">Local simulation</span><h2>Fictional 9999 card</h2>
         <form id="payment-form" class="form-grid">
-          <label class="full">شماره کارت خیالی<input name="card_number" inputmode="numeric" maxlength="16" pattern="9999[0-9]{12}" dir="ltr" required></label>
-          <label>ماه انقضا<input name="expiry_month" type="number" min="1" max="12" dir="ltr" required></label>
-          <label>سال انقضا<input name="expiry_year" type="number" min="2020" max="2200" dir="ltr" required></label>
-          <label>مبلغ آزمایشی<input name="amount" inputmode="decimal" value="125000" dir="ltr" required></label>
-          <label>رمز پویا<input name="dynamic_cvv" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" dir="ltr" autocomplete="off" required></label>
-          <button class="full" type="submit">پرداخت آزمایشی</button>
+          <label class="full">Fictional card number<input name="card_number" inputmode="numeric" maxlength="16" pattern="9999[0-9]{12}" dir="ltr" required></label>
+          <label>Expiry month<input name="expiry_month" type="number" min="1" max="12" dir="ltr" required></label>
+          <label>Expiry year<input name="expiry_year" type="number" min="2020" max="2200" dir="ltr" required></label>
+          <label>Demo amount<input name="amount" inputmode="decimal" value="125000" dir="ltr" required></label>
+          <label>Dynamic code<input name="dynamic_cvv" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" dir="ltr" autocomplete="off" required></label>
+          <button class="full" type="submit">Submit demo payment</button>
         </form>
       </div>
       <div id="payment-result" class="result" hidden aria-live="polite"></div>

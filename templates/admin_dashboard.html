@@ -1,35 +1,35 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>داشبورد صادرکننده</title><link rel="stylesheet" href="/static/app.css">
+  <title>Issuer dashboard</title><link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="/admin">LAB/9999</a><nav><a href="/admin/cards">کارت‌ها</a><a href="/pay">درگاه پرداخت</a></nav></header>
+  <header class="topbar"><a class="brand" href="/admin">LAB/9999</a><nav><a href="/admin/cards">Cards</a><a href="/pay">Payment gateway</a></nav></header>
   <main class="shell">
-    <div class="page-heading"><div><span class="eyebrow">ISSUER CONSOLE</span><h1>داشبورد آزمایشگاه</h1></div><span class="lab-badge">بدون شبکه پرداخت واقعی</span></div>
+    <div class="page-heading"><div><span class="eyebrow">ISSUER CONSOLE</span><h1>Lab dashboard</h1></div><span class="lab-badge">No real payment network</span></div>
     <section class="stats">
-      <article><span>فعال</span><strong>{{ counts.active }}</strong></article>
-      <article><span>در انتظار</span><strong>{{ counts.pending_activation }}</strong></article>
-      <article><span>قفل</span><strong>{{ counts.locked }}</strong></article>
-      <article><span>لغوشده</span><strong>{{ counts.revoked }}</strong></article>
-      <article class="approved"><span>تأیید</span><strong>{{ counts.approved_transactions }}</strong></article>
-      <article class="declined"><span>رد</span><strong>{{ counts.declined_transactions }}</strong></article>
+      <article><span>Active</span><strong>{{ counts.active }}</strong></article>
+      <article><span>Pending</span><strong>{{ counts.pending_activation }}</strong></article>
+      <article><span>Locked</span><strong>{{ counts.locked }}</strong></article>
+      <article><span>Revoked</span><strong>{{ counts.revoked }}</strong></article>
+      <article class="approved"><span>Approved</span><strong>{{ counts.approved_transactions }}</strong></article>
+      <article class="declined"><span>Declined</span><strong>{{ counts.declined_transactions }}</strong></article>
     </section>
     <section class="panel">
-      <div class="section-title"><h2>آخرین تراکنش‌ها</h2><span>اطلاعات رمز ذخیره نمی‌شود</span></div>
+      <div class="section-title"><h2>Recent transactions</h2><span>Submitted codes are not stored</span></div>
       <div class="table-wrap"><table>
-        <thead><tr><th>مرجع</th><th>کارت</th><th>مبلغ</th><th>نتیجه</th><th>کد دلیل</th><th>زمان</th></tr></thead>
+        <thead><tr><th>Reference</th><th>Card</th><th>Amount</th><th>Decision</th><th>Reason</th><th>Time</th></tr></thead>
         <tbody>{% for tx in transactions %}<tr>
           <td dir="ltr">{{ tx.transaction_id }}</td><td dir="ltr">{{ tx.masked_card_number }}</td><td dir="ltr">{{ tx.amount }}</td>
           <td><span class="status {{ tx.decision }}">{{ tx.decision }}</span></td><td dir="ltr">{{ tx.reason_code }}</td><td dir="ltr">{{ tx.created_at }}</td>
-        </tr>{% else %}<tr><td colspan="6" class="empty">هنوز تراکنشی ثبت نشده است.</td></tr>{% endfor %}</tbody>
+        </tr>{% else %}<tr><td colspan="6" class="empty">No transactions yet.</td></tr>{% endfor %}</tbody>
       </table></div>
     </section>
     <section class="panel">
-      <div class="section-title"><h2>وضعیت کارت‌ها</h2><a href="/admin/cards">مدیریت کارت‌ها ←</a></div>
-      <div class="table-wrap"><table><thead><tr><th>دارنده</th><th>کارت</th><th>وضعیت</th><th>خطاهای پیاپی</th><th>زمان صدور</th></tr></thead>
-      <tbody>{% for card in cards %}<tr><td>{{ card.first_name }} {{ card.last_name }}</td><td dir="ltr">{{ card.masked_card_number }}</td><td><span class="status {{ card.effective_status }}">{{ card.effective_status }}</span></td><td>{{ card.failed_attempts }}</td><td dir="ltr">{{ card.created_at }}</td></tr>{% else %}<tr><td colspan="5" class="empty">کارت ثبت‌شده‌ای نیست.</td></tr>{% endfor %}</tbody></table></div>
+      <div class="section-title"><h2>Card status</h2><a href="/admin/cards">Manage cards →</a></div>
+      <div class="table-wrap"><table><thead><tr><th>Cardholder</th><th>Card</th><th>Status</th><th>Consecutive failures</th><th>Issued</th></tr></thead>
+      <tbody>{% for card in cards %}<tr><td>{{ card.first_name }} {{ card.last_name }}</td><td dir="ltr">{{ card.masked_card_number }}</td><td><span class="status {{ card.effective_status }}">{{ card.effective_status }}</span></td><td>{{ card.failed_attempts }}</td><td dir="ltr">{{ card.created_at }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No cards issued.</td></tr>{% endfor %}</tbody></table></div>
     </section>
   </main>
 </body></html>

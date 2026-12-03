@@ -1,29 +1,29 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>صدور کارت آزمایشی</title>
+  <title>Issue a demo card</title>
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/admin/cards">LAB/9999</a>
-    <nav><a href="/admin">داشبورد</a><a href="/pay">درگاه پرداخت</a></nav>
+    <nav><a href="/admin">Dashboard</a><a href="/pay">Payment gateway</a></nav>
   </header>
   <main class="shell">
     <div class="page-heading">
-      <div><span class="eyebrow">LOCAL CRYPTO LAB</span><h1>صدور کارت خیالی</h1></div>
-      <span class="lab-badge">فقط 127.0.0.1</span>
+      <div><span class="eyebrow">LOCAL CRYPTO LAB</span><h1>Issue a fictional card</h1></div>
+      <span class="lab-badge">127.0.0.1 only</span>
     </div>
 
     {% if issued %}
     <section class="notice success" aria-live="polite">
-      <h2>کارت صادر شد</h2>
-      <p>این توکن فقط همین یک‌بار نمایش داده می‌شود و تا ۱۰ دقیقه معتبر است.</p>
+      <h2>Card issued</h2>
+      <p>This token is shown only once and expires in 10 minutes.</p>
       <div class="token-box" dir="ltr">{{ issued.activation_token }}</div>
       <code dir="ltr">python client.py activate {{ issued.activation_token }}</code>
-      <p class="muted">اگر همین کلاینت کارت فعال دیگری دارد و می‌خواهید آن را عمداً جایگزین کنید:</p>
+      <p class="muted">To intentionally replace another active card on this client:</p>
       <code dir="ltr">python client.py activate {{ issued.activation_token }} --replace</code>
     </section>
     {% endif %}
@@ -32,23 +32,23 @@
     <section class="panel split">
       <div>
         <span class="eyebrow">ISSUER ADMIN</span>
-        <h2>کارت جدید</h2>
-        <p class="muted">همه مشخصات کارت و کلید داخلی توسط صادرکننده محلی ساخته می‌شود.</p>
+        <h2>New card</h2>
+        <p class="muted">The local issuer generates the card details and internal key.</p>
       </div>
       <form method="post" action="/admin/cards" class="form-grid">
-        <label>نام<input name="first_name" maxlength="50" required autocomplete="off"></label>
-        <label>نام خانوادگی<input name="last_name" maxlength="50" required autocomplete="off"></label>
-        <label>اعتبار آزمایشی
-          <select name="validity_years"><option value="1">۱ سال</option><option value="3" selected>۳ سال</option><option value="5">۵ سال</option></select>
+        <label>First name<input name="first_name" maxlength="50" required autocomplete="off"></label>
+        <label>Last name<input name="last_name" maxlength="50" required autocomplete="off"></label>
+        <label>Demo validity
+          <select name="validity_years"><option value="1">1 year</option><option value="3" selected>3 years</option><option value="5">5 years</option></select>
         </label>
-        <button type="submit">صدور کارت نامحدود آزمایشی</button>
+        <button type="submit">Issue demo card</button>
       </form>
     </section>
 
     <section class="panel">
-      <div class="section-title"><h2>کارت‌ها</h2><span>{{ cards|length }} کارت</span></div>
+      <div class="section-title"><h2>Cards</h2><span>{{ cards|length }} cards</span></div>
       <div class="table-wrap"><table>
-        <thead><tr><th>دارنده</th><th>شماره ماسک‌شده</th><th>انقضا</th><th>وضعیت</th><th>فعال‌سازی</th><th></th></tr></thead>
+        <thead><tr><th>Cardholder</th><th>Masked number</th><th>Expiry</th><th>Status</th><th>Activated</th><th></th></tr></thead>
         <tbody>
         {% for card in cards %}
           <tr>
@@ -57,9 +57,9 @@
             <td dir="ltr">{{ '%02d'|format(card.expiry_month) }}/{{ card.expiry_year }}</td>
             <td><span class="status {{ card.effective_status }}">{{ card.effective_status }}</span></td>
             <td dir="ltr">{{ card.activated_at or '—' }}</td>
-            <td>{% if card.status != 'revoked' %}<form method="post" action="/admin/cards/{{ card.card_id }}/revoke"><button class="button-danger" type="submit">لغو</button></form>{% endif %}</td>
+            <td>{% if card.status != 'revoked' %}<form method="post" action="/admin/cards/{{ card.card_id }}/revoke"><button class="button-danger" type="submit">Revoke</button></form>{% endif %}</td>
           </tr>
-        {% else %}<tr><td colspan="6" class="empty">هنوز کارتی صادر نشده است.</td></tr>{% endfor %}
+        {% else %}<tr><td colspan="6" class="empty">No cards issued yet.</td></tr>{% endfor %}
         </tbody>
       </table></div>
     </section>

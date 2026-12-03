@@ -1,14 +1,8 @@
-# به‌روزرسانی نمای کارت Kairos
+# Kairos card view update
 
-## چه کار کردیم؟
+- Added a separate presentation firmware and diagram; the [complete circuit](../kairos-wokwi/) remains unchanged.
+- Defined a small card graphic on the OLED with a three-digit code, countdown and lab label, activated by the SHOW button.
+- Hid the ESP32, DS1307 and wires in the presentation diagram while leaving the OLED and button visible.
+- Added the [draft Kairos specification](../../docs/KAIROS_SPEC_V1_FA.md), including inspiration, proposed flows and protocol differences.
 
-- یک نسخهٔ مستقل از firmware و مدار Wokwi را کنار نسخهٔ کامل مدار قرار دادیم؛ فایل‌های [نسخهٔ مدار](../kairos-wokwi/) جایگزین نشدند.
-- طرحی ساده با نام Kairos، کد سه‌رقمی، شمارش معکوس و برچسب آزمایشگاه برای رسم روی OLED تعریف کردیم. دکمهٔ SHOW برای فعال‌کردن نمایش در نظر گرفته شده است.
-- در فایل مدار نمایشی، ESP32 و DS1307 و سیم‌ها مخفی و نمایشگر و دکمه نمایان تنظیم شده‌اند. این مخفی‌سازی فقط چیدمان نمایشی است.
-- [پیش‌نویس مشخصات Kairos](../../docs/KAIROS_SPEC_V1_FA.md) را دربارهٔ جریان پیشنهادی، منابع الهام و تفاوت قراردادها اضافه کردیم.
-
-## وضعیت و محدودیت‌ها
-
-ظاهر، اجرای firmware و عملکرد قطعات مخفی‌شده در این نسخه هنوز در Wokwi تأیید نشده‌اند. این تصویر کوچک روی OLED است، نه بدنهٔ بزرگ کارت در محیط مدار یا شبیه‌سازی سخت‌افزار یک کارت بانکی. کلید عمومی و مصنوعی، تبدیل ساعت مخصوص محیط تهران و استقلال از شبیه‌ساز پرداخت اصلی همچنان برقرارند.
-
-پیش‌تر، نمونهٔ مدار اصلی در Wokwi و اعتبارسنج مستقل با هم آزمایش شدند؛ جزئیات در [نتایج آزمون](../kairos-validator/TEST_RESULTS.md) است. آن نتایج آزمون این نمای جدید محسوب نمی‌شوند.
+This view has **not** been verified in Wokwi. It is an OLED graphic, not a full-size physical card simulation. It retains the public synthetic key, Tehran-specific time adjustment and separation from the software issuer. Earlier manual results for the original circuit and validator are in [test results](../kairos-validator/TEST_RESULTS.md); they do not establish that this variant works.

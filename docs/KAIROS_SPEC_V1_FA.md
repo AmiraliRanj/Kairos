@@ -1,41 +1,41 @@
-# مشخصات اولیه Kairos v1
+# Kairos v1 preliminary specification
 
-**وضعیت: پیش‌نویس طراحی؛ نه ادعای تکمیل یا انطباق بانکی.**
+**Status: design draft, not a claim of completion or banking compliance.**
 
-## هدف و مبنا
+## Scope and inspiration
 
-نمایش یک چرخهٔ محلی آموزشی برای صدور کارت خیالی با کد امنیتی پویا و اعتبارسنجی مستقل تراکنش غیرحضوری. تجربه از کارت نمایشگردار Motion Code الهام می‌گیرد؛ الگوریتم، کلیدها و زیرساخت اختصاصی آن بازسازی نشده‌اند. همهٔ داده‌ها مصنوعی‌اند و هیچ شبکه یا دادهٔ بانکی واقعی استفاده نمی‌شود.
+An educational, local-only issuance and card-not-present payment simulation with a fictional card, dynamic security code and independent issuer verification. The display-card experience is inspired by Motion Code; its proprietary algorithm, keys and infrastructure are not reproduced. Only synthetic data may be used, with no real payment networks.
 
-منابع محصول: [معرفی IDEMIA](https://www.idemia.com/motion-code/)، [جریان منتشرشدهٔ Motion Code](https://www.idemia.com/wp-content/uploads/2021/07/motion-code-idemia-brochure-202107.pdf)، [Visa dCVV2](https://developer.visa.com/use-cases/enable-generation-of-dcvv2-codes) که یک مدل مجزای درخواست کد از طریق برنامهٔ صادرکننده است. نمونهٔ پتنت پژوهشی: [EP3077973A1](https://patents.google.com/patent/EP3077973A1/en)؛ توصیف پتنت به معنی اثبات نحوهٔ کار محصول یا مجوز تجاری نیست.
+Sources: [IDEMIA Motion Code](https://www.idemia.com/motion-code/), [published transaction flow](https://www.idemia.com/wp-content/uploads/2021/07/motion-code-idemia-brochure-202107.pdf), and [Visa dCVV2](https://developer.visa.com/use-cases/enable-generation-of-dcvv2-codes), a distinct issuer-app model. [EP3077973A1](https://patents.google.com/patent/EP3077973A1/en) is a research reference; a patent description does not prove a product's implementation or grant a commercial license.
 
-## محدودهٔ جریان هدف
+## Proposed flow
 
-1. **باجهٔ محلی:** دریافت داده‌های هویتی ساختگی و نمایش تصمیم شبیه‌سازی‌شده؛ این بررسی هویت واقعی نیست. دامنهٔ فیلدهای جدید و سیاست نگهداری هنوز نهایی نشده است.
-2. **صدور و شخصی‌سازی:** صادرکننده کارت خیالی، شناسه و کلید تصادفی مستقل می‌سازد و کلید را به کارت متصل می‌کند. اطلاعات هویتی خود کلید نیستند و کاربر نباید کلید را ببیند.
-3. **کارت:** دستگاه زمان و کپی محلی کلید را برای تولید کد به کار می‌گیرد؛ نمای کارت و نمایشگر مفهوم محصول را نشان می‌دهند. نمایش خودکار کد هدف تجربه است. دکمهٔ نمونهٔ ESP32 برای روشن‌کردن نمایشگر آزمایشگاهی است.
-4. **پرداخت محلی:** کاربر کد را در درگاه خیالی وارد می‌کند؛ سرویس صادرکننده کد را مستقل محاسبه و با مقایسهٔ ثابت‌زمان بررسی می‌کند. اطلاعات تراکنش بدون کد ارسالی نگهداری می‌شوند. تأیید کد به‌تنهایی معادل تسویه یا مجوز واقعی نیست.
-5. **چرخهٔ حیات:** وضعیت‌های فعال، قفل و لغو و نتایج آزمون باید قابل مشاهده و توضیح باشند.
+1. A local enrollment desk collects fictional identity data and displays a simulated decision. This is not real identity proofing; fields and retention policy remain undecided.
+2. The issuer creates fictional card metadata, an opaque identifier and an independent random key associated with the card. Identity attributes are not the key; users should not see the key.
+3. The card uses its local key and a clock to generate a displayed code. Automatic display refresh is an experience goal; the ESP32 prototype's button turns the display on.
+4. A fictional checkout submits the code to a local issuer, which calculates it independently and uses constant-time comparison. Transaction records do not include submitted codes. A code match is not real settlement or network authorization.
+5. Active, locked and revoked states and test results should be observable and understandable.
 
-## قراردادها و وضعیت فعلی
+## Existing contracts
 
-| موضوع | نرم‌افزار موجود | Wokwi موجود | هدف |
-|---|---|---|---|
-| کلید | تصادفی برای هر کارت | عمومی مصنوعی | شخصی‌سازی آزمایشی با بررسی جداگانهٔ انتقال و نگهداری |
-| پیام و بازه | `dcvv-v1` و ۶۰ ثانیه | `kairos-lab-v0.1` و ۳۰ ثانیه | قرارداد واحد نیازمند طراحی و بازبینی مستقل |
-| فعال‌سازی | X25519، HKDF و AEAD محلی با توکن | ندارد | انتقال به دستگاه هنوز طراحی نشده است |
-| اعتبارسنج | صادرکنندهٔ محلی؛ کد در بازه قابل تکرار است | اعتبارسنج جداگانه، یک پذیرش در بازه در حافظه | سیاست مشخص و آزمون‌شده؛ ادعای رفتار محصول مرجع نکنیم |
-| زمان | ساعت میزبان | DS1307 با تبدیل ثابت وابسته به تهران | UTC، تشخیص اختلاف و سیاست تنظیم/خرابی |
+| Topic | Software today | Wokwi today | Future goal |
+| --- | --- | --- | --- |
+| Key | Random per card | Public synthetic key | Separately reviewed device personalization and storage |
+| Message and interval | `dcvv-v1`, 60 seconds | `kairos-lab-v0.1`, 30 seconds | A common contract requires separate design and review |
+| Activation | Local X25519, HKDF, AEAD and token | None | Device provisioning not designed |
+| Verification | Issuer; replay possible within slot | Separate validator; one acceptance per slot in memory | Explicit tested policy without product-equivalence claims |
+| Time | Host clock | DS1307 with fixed Tehran adjustment | UTC, drift detection and a clock-failure policy |
 
-پروتکل فعلی نرم‌افزار در [CRYPTO_PROTOCOL.md](../CRYPTO_PROTOCOL.md) مرجع است و این سند به‌خودی‌خود اجازهٔ تغییر آن را نمی‌دهد. بردارها در [قرارداد سازگاری](EMBEDDED_COMPATIBILITY.md) ثبت شده‌اند.
+[CRYPTO_PROTOCOL.md](../CRYPTO_PROTOCOL.md) remains authoritative for the software; this draft does not authorize changing it. Public vectors are documented in [embedded compatibility](EMBEDDED_COMPATIBILITY.md).
 
-## تصمیم‌های باز
+## Open decisions
 
-- طول دورهٔ کد، خط‌مشی اختلاف ساعت و رفتار نزدیک به تغییر بازه؛ یک ساعت در توضیحات محصول مرجع آمده اما دورهٔ Kairos هنوز تغییر نکرده است.
-- روش شخصی‌سازی و احراز هویت دستگاه، بازیابی، لغو و محافظت کلید. X25519 به‌تنهایی هویت طرف مقابل را اثبات نمی‌کند.
-- سیاست استفادهٔ تکراری، persistence و رفتار برخورد تصادفی کدهای سه‌رقمی.
-- داده‌های هویتی ساختگی، حداقل‌سازی و مدت نگهداری؛ هیچ اطلاعات حقیقی در پروژه مجاز نیست.
-- طراحی کارت در Wokwi و تمایز ظاهر تزئینی از رفتار واقعی قطعات.
+- Code period, clock skew and rollover policy. The reference product describes an hourly refresh; Kairos intervals remain unchanged.
+- Authenticated device personalization, recovery, revocation and key protection. X25519 alone does not authenticate the peer.
+- Replay and persistence policy and handling accidental three-digit collisions.
+- Fictional identity attributes, data minimization and retention. Real identity data is not allowed.
+- Card presentation in Wokwi and a clear separation between decoration and actual simulated behavior.
 
-## معیار پذیرش پیشنهادی
+## Proposed acceptance criteria
 
-جریان نمایشی با چند کارت و کلید مستقل، فعال‌سازی و تأیید/رد مستقل، قفل و لغو، نتایج بدون کد و کلید، بردارهای آزمون، سناریوهای اختلاف زمان و استفادهٔ تکراری، مستندات محدودیت‌ها و آزمون‌های قابل تکرار. هر مورد باید پس از پیاده‌سازی جداگانه تأیید شود؛ هیچ تضمین امنیت مطلق یا انطباق با شبکهٔ بانکی ادعا نمی‌شود.
+Multiple cards and independent keys; successful activation and independent approve/decline decisions; lock and revocation; no submitted codes or keys in views and transaction records; public synthetic vectors; skew and replay scenarios; documented limitations; and reproducible tests. Each must be independently verified after implementation. No absolute security or payment-network compliance is claimed.

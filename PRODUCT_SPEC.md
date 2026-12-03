@@ -102,7 +102,7 @@ The issuer dashboard shows:
 
 ## Visual direction
 
-- Persian RTL
+- English, left-to-right
 - polished, restrained, fictional visual identity
 - no real bank logos or copied payment-gateway trade dress
 - dark premium virtual card

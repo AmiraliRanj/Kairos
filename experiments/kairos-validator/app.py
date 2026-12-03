@@ -53,25 +53,25 @@ class Validator:
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 validator = Validator()
-MESSAGES = {"APPROVED": "کد تأیید شد.", "INVALID": "کد نامعتبر است.",
-            "REPLAY": "این بازه قبلاً استفاده شده است.",
-            "LOCKED": "به دلیل تلاش‌های ناموفق، دستگاه موقتاً قفل است.",
-            "MALFORMED": "کد باید دقیقاً سه رقم انگلیسی باشد."}
+MESSAGES = {"APPROVED": "Code approved.", "INVALID": "Invalid code.",
+            "REPLAY": "This time slot has already been used.",
+            "LOCKED": "The device is temporarily locked after failed attempts.",
+            "MALFORMED": "The code must contain exactly three ASCII digits."}
 
 
 def page(message: str = "") -> str:
-    return f'''<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+    return f'''<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>آزمایشگاه Kairos</title><style>
+<title>Kairos Lab</title><style>
 body{{font-family:Tahoma,sans-serif;background:#101823;color:#eef5f2;display:grid;place-items:center;min-height:90vh;margin:0}}
 main{{background:#1b2935;padding:2rem;border-radius:20px;max-width:28rem;margin:1rem;line-height:2}}
 input,button{{font:inherit;padding:.7rem;border-radius:8px;border:0}} input{{width:7rem;direction:ltr}}
 button{{background:#79e3b2;cursor:pointer}} .result{{color:#79e3b2;font-weight:bold}}
-small{{color:#b9c9c4}}</style><main><h1>Kairos · آزمایش محلی</h1>
-<p>کد روی نمایشگر Wokwi را وارد کن.</p><form method="post" action="/check">
-<label for="code">کد سه‌رقمی</label> <input id="code" name="code" inputmode="numeric" pattern="[0-9]{{3}}" maxlength="3" required autocomplete="off">
-<button>بررسی کد</button></form><p class="result" role="status">{message}</p>
-<small>فقط نمونهٔ آزمایشگاهی؛ کلید عمومی است. وضعیت با بستن برنامه پاک می‌شود.</small></main></html>'''
+small{{color:#b9c9c4}}</style><main><h1>Kairos · Local Lab</h1>
+<p>Enter the code shown on the Wokwi display.</p><form method="post" action="/check">
+<label for="code">Three-digit code</label> <input id="code" name="code" inputmode="numeric" pattern="[0-9]{{3}}" maxlength="3" required autocomplete="off">
+<button>Check code</button></form><p class="result" role="status">{message}</p>
+<small>Lab demo only; the key is public. State is lost when the process stops.</small></main></html>'''
 
 
 @app.get("/", response_class=HTMLResponse)

@@ -49,18 +49,18 @@ def api_request(method: str, url: str, payload: dict[str, Any] | None = None) ->
     except urllib.error.HTTPError as exc:
         try:
             error = json.loads(exc.read().decode("utf-8"))
-            detail = error.get("detail", "درخواست فعال‌سازی رد شد.")
+            detail = error.get("detail", "Activation request rejected.")
             if isinstance(detail, dict):
-                detail = detail.get("message", "درخواست فعال‌سازی رد شد.")
+                detail = detail.get("message", "Activation request rejected.")
         except Exception:
-            detail = "درخواست فعال‌سازی رد شد."
-        raise RuntimeError(f"خطای صادرکننده ({exc.code}): {detail}") from exc
+            detail = "Activation request rejected."
+        raise RuntimeError(f"Issuer error ({exc.code}): {detail}") from exc
     except urllib.error.URLError as exc:
-        raise RuntimeError("اتصال به صادرکننده محلی ممکن نیست.") from exc
+        raise RuntimeError("Could not connect to the local issuer.") from exc
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise RuntimeError("پاسخ صادرکننده ساختار معتبری ندارد.") from exc
+        raise RuntimeError("Invalid issuer response.") from exc
     if not isinstance(result, dict):
-        raise RuntimeError("پاسخ صادرکننده ساختار معتبری ندارد.")
+        raise RuntimeError("Invalid issuer response.")
     return result
 
 
@@ -85,9 +85,9 @@ def load_state(state_path: Path = STATE_PATH) -> dict[str, Any] | None:
     try:
         state = json.loads(state_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise RuntimeError("فایل وضعیت کارت محلی خراب یا خواندنی نیست.") from exc
+        raise RuntimeError("Local card state is corrupt or unreadable.") from exc
     if not isinstance(state, dict):
-        raise RuntimeError("فایل وضعیت کارت محلی معتبر نیست.")
+        raise RuntimeError("Invalid local card state.")
     return state
 
 
@@ -110,8 +110,8 @@ def activate(
         )
         if existing_state.get("status") != "revoked":
             raise RuntimeError(
-                "این کلاینت از قبل کارت دارد. اگر عمداً می‌خواهید آن را جایگزین کنید، "
-                "دستور فعال‌سازی را با گزینه --replace اجرا کنید."
+                "This client already has a card. To replace it intentionally, "
+                "run activation with --replace."
             )
     client_private_key = x25519.X25519PrivateKey.generate()
     client_public_raw = public_key_bytes(client_private_key.public_key())
@@ -127,7 +127,7 @@ def activate(
     try:
         package = decrypt_provisioning_envelope(envelope, client_private_key)
     except ProtocolError as exc:
-        raise RuntimeError("اصالت یا ساختار بسته فعال‌سازی تأیید نشد.") from exc
+        raise RuntimeError("Activation package authentication or validation failed.") from exc
     state = {
         "protocol_version": package["protocol_version"],
         "activation_id": package["activation_id"],
@@ -200,7 +200,7 @@ def safe_live_card(state: dict[str, Any], timestamp: int | None = None) -> dict[
         "status",
     }
     if not required.issubset(state):
-        raise RuntimeError("فایل وضعیت کارت محلی ناقص است.")
+        raise RuntimeError("Local card state is incomplete.")
     now = int(time.time()) if timestamp is None else int(timestamp)
     card_secret = b64url_decode(state["card_secret"], expected_length=32, field="stored card secret")
     interval = int(state["cvv_interval_seconds"])
@@ -252,7 +252,7 @@ def create_client_app(
         resolved_state_path.parent.mkdir(parents=True, exist_ok=True)
         yield
 
-    application = FastAPI(title="کارت مجازی آزمایشگاه محلی", lifespan=lifespan)
+    application = FastAPI(title="Local Lab Virtual Card", lifespan=lifespan)
     application.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
     @application.get("/", response_class=HTMLResponse)
@@ -265,7 +265,7 @@ def create_client_app(
     def card_api() -> dict[str, Any]:
         state = current_state()
         if state is None:
-            return {"activated": False, "message": "ابتدا با دستور خط فرمان کارت را فعال کنید."}
+            return {"activated": False, "message": "Activate a card using the command line first."}
         return {"activated": True, **safe_live_card(state)}
 
     @application.get("/health")
@@ -284,14 +284,14 @@ def cmd_activate(args: argparse.Namespace) -> None:
         server_url=args.server,
         replace_existing=args.replace,
     )
-    print(f"کارت آزمایشی {result['card_id']} با موفقیت فعال شد.")
-    print("برای نمایش کارت اجرا کنید: python client.py web")
+    print(f"Demo card {result['card_id']} activated.")
+    print("To view the card, run: python client.py web")
 
 
 def cmd_show(_: argparse.Namespace) -> None:
     state = load_state()
     if state is None:
-        raise RuntimeError("هنوز کارتی فعال نشده است.")
+        raise RuntimeError("No card has been activated.")
     try:
         while True:
             card = safe_live_card(state)
@@ -302,7 +302,7 @@ def cmd_show(_: argparse.Namespace) -> None:
             )
             time.sleep(1)
     except KeyboardInterrupt:
-        print("\nمتوقف شد.")
+        print("\nStopped.")
 
 
 def cmd_web(args: argparse.Namespace) -> None:
@@ -312,20 +312,20 @@ def cmd_web(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="کارت مجازی آزمایشگاه Dynamic CVV")
+    parser = argparse.ArgumentParser(description="Dynamic CVV lab virtual card")
     subparsers = parser.add_subparsers(dest="command", required=True)
-    activate_parser = subparsers.add_parser("activate", help="فعال‌سازی با توکن یک‌بارمصرف")
+    activate_parser = subparsers.add_parser("activate", help="Activate with a one-time token")
     activate_parser.add_argument("activation_token")
     activate_parser.add_argument("--server", default=DEFAULT_SERVER)
     activate_parser.add_argument(
         "--replace",
         action="store_true",
-        help="جایگزینی عمدی کارت محلی موجود، فقط پس از فعال‌سازی موفق کارت جدید",
+        help="Replace an existing local card only after successful activation",
     )
     activate_parser.set_defaults(func=cmd_activate)
-    show_parser = subparsers.add_parser("show", help="نمایش CVV زنده در ترمینال")
+    show_parser = subparsers.add_parser("show", help="Show the live code in the terminal")
     show_parser.set_defaults(func=cmd_show)
-    web_parser = subparsers.add_parser("web", help="اجرای رابط کارت روی loopback")
+    web_parser = subparsers.add_parser("web", help="Run the card UI on loopback")
     web_parser.add_argument("--port", type=int, default=8001)
     web_parser.set_defaults(func=cmd_web)
     return parser
@@ -337,7 +337,7 @@ def main() -> int:
         args.func(args)
         return 0
     except (RuntimeError, ProtocolError) as exc:
-        print(f"خطا: {exc}", file=sys.stderr)
+        print(f"Error: {exc}", file=sys.stderr)
         return 1
 
 

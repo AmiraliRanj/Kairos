@@ -1,24 +1,21 @@
-# ایدهٔ پژوهشی: authenticator و provisioning بی‌سیم
+# Research proposal: wireless authenticator provisioning
 
-## هدف و مرز
+## Goal and boundaries
 
-این یک پیشنهاد برای آزمایش آینده است، نه قابلیت فعلی. دستگاه می‌تواند کلید مصنوعی یک سرویس محلی آزمایشی را از Wi-Fi یا BLE دریافت و در ادامه به‌صورت مستقل OTP تولید کند. هیچ کلید واقعی Google Authenticator یا سرویس دیگر نباید در Wokwi، لاگ، مخزن یا آزمایش وارد شود.
+This is a future research proposal, not an implemented feature. A device could receive a synthetic key from a local experimental service over Wi-Fi or BLE and then independently generate OTPs. Never enter real Google Authenticator or other service keys into Wokwi, logs, the repository or experiments.
 
-TOTP استاندارد یک الگوریتم است و راز آن متعلق به حساب و سرویس صادرکننده است؛ authenticator عمومی معمولاً کلید provisioning‌شدهٔ همان سرویس را دریافت می‌کند، نه یک کلید جهانی مشترک با Google. سازگاری به پارامترهای دقیق hash، تعداد رقم، گام زمانی و کلید بستگی دارد. Kairos فعلی با پیام نسخه‌دار و خروجی سه‌رقمی، TOTP استاندارد نیست. [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238) و [RFC 4226](https://www.rfc-editor.org/rfc/rfc4226) مرجع بررسی‌اند.
+TOTP is an algorithm; a provisioned key belongs to a particular service account, not to a universal shared Google key. Interoperability depends on the exact hash, digits, time step and key. Kairos's existing versioned message and three-digit output are not standard TOTP. See [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238) and [RFC 4226](https://www.rfc-editor.org/rfc/rfc4226).
 
-## پرسش‌های پژوهشی
+## Research questions
 
-1. در انتقال plaintext یک کلید مصنوعی، شنودگر چه داده‌ای می‌بیند و آیا می‌تواند OTP را بازتولید کند؟
-2. برای Wi-Fi، کانال احراز هویت‌شده و رمزگذاری‌شده چگونه هویت endpoint را تأیید می‌کند؟ صرف اتصال به Wi-Fi یا رمزگذاری بدون اعتبارسنجی هویت کافی نیست.
-3. برای BLE، روش pairing و احراز هویت دستگاه چه اثری بر شنود و حملهٔ مرد میانی دارد؟ Bluetooth LE Secure Connections به‌تنهایی نباید بدون بررسی روش pairing، معادل محافظت در برابر MITM فرض شود. [مشخصات Bluetooth](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-61/out/en/host/security-manager-specification.html).
-4. یک مهاجم فعال چگونه می‌تواند دستگاه یا صادرکننده را جعل، ارتباط را تغییر یا درخواست ثبت را تکرار کند؟ حفاظت در برابر relay به طراحی جداگانه نیاز دارد.
-5. کلید بعد از انتقال چگونه نگهداری، تعویض و لغو می‌شود و پس از خاموشی یا سرقت دستگاه چه رخ می‌دهد؟ ESP32 و Wokwi به‌تنهایی secure element نیستند.
+1. What can a passive observer see when a synthetic key is sent in plaintext, and can it reproduce OTPs?
+2. For Wi-Fi, how does an authenticated encrypted channel verify the endpoint's identity? Joining Wi-Fi or encrypting without authenticating the peer is insufficient.
+3. For BLE, how do pairing and peer authentication affect passive interception and active man-in-the-middle attacks? LE Secure Connections alone should not be assumed to provide MITM protection without examining the pairing method. See the [Bluetooth specification](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-61/out/en/host/security-manager-specification.html).
+4. How might an active attacker impersonate a device or issuer, modify traffic or replay enrollment? Relay protection requires separate design.
+5. How are keys stored, rotated and revoked, and what happens after power loss or theft? ESP32 and Wokwi are not secure elements.
 
-## برنامهٔ آزمایش پیشنهادی
+## Proposed experiments
 
-- فقط در آزمایشگاه با کلیدهای عمومی مصنوعی و endpoints تحت کنترل: baseline انتقال روشن، سپس یک طرح کانال محافظت‌شده و احراز هویت‌شده با سازوکار استاندارد و بازبینی مستقل.
-- ابتدا بردارهای رسمی TOTP و سناریوهای زمان و leading zero را در پیاده‌سازی مستقل بررسی کنید؛ سپس تحلیل ترافیک مجاز و آزمون حمله‌کنندهٔ منفعل و فعال را طراحی کنید.
-- با روشن و خاموش بودن محافظت، مشاهدات، روش جمع‌آوری، فرضیات، نسخه‌ها، محدودیت‌ها و نتایج منفی را ثبت کنید. نبود کلید در یک capture اثبات امنیت کامل نیست.
-- مقایسهٔ روش‌های pairing، تأیید هویت، کاربرپذیری، مدیریت کلید، مصرف انرژی و بازیابی را پیش از انتخاب معماری انجام دهید. هیچ طرح provisioning نهایی هنوز انتخاب نشده است.
+Use only a controlled local lab and public synthetic keys: compare a plaintext baseline with an independently reviewed, standard authenticated protected channel. First validate official TOTP vectors, rollover and leading zeroes in an independent implementation. Then design authorized passive and active traffic tests. Record methods, versions, assumptions, observations, negative results and limitations. Failure to see a key in one capture does not prove security. Compare pairing methods, identity verification, usability, key lifecycle, power and recovery before selecting an architecture. No final provisioning protocol has been chosen.
 
-[NIST SP 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html) دربارهٔ کانال محافظت‌شده و احراز هویت‌شده برای داده‌های احراز هویت راهنمایی می‌دهد. این آزمایش انطباق NIST یا امنیت واقعی را ادعا نمی‌کند.
+[NIST SP 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html) provides guidance on authenticated protected channels. This proposal does not claim NIST compliance or real-world security.

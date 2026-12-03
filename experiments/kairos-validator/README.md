@@ -1,19 +1,19 @@
-# اعتبارسنج آزمایشی Kairos
+# Kairos experimental validator
 
-این برنامه فقط برای sketch آزمایشی Wokwi و کلید عمومی آن است. به برنامهٔ پرداخت یا پروتکل ۶۰ ثانیه‌ای مخزن وصل نیست.
+This standalone local application validates only the Wokwi experiment and its public synthetic key. It is not connected to the software payment application or its 60-second protocol.
 
-در PowerShell، از پوشهٔ اصلی پروژه:
+From the repository root, on Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\python.exe experiments\kairos-validator\app.py
 ```
 
-در macOS یا Linux:
+On macOS or Linux:
 
 ```sh
 .venv/bin/python experiments/kairos-validator/app.py
 ```
 
-سپس http://127.0.0.1:8002 را باز کنید. ساعت رایانه باید درست باشد. نزدیک پایان شمارش معکوس، برای جلوگیری از عبور از مرز بازه، منتظر کد بعدی بمانید. کد برای هر بازه یک‌بار پذیرفته می‌شود؛ بعد از پنج خطا قفل ۶۰ ثانیه‌ای فعال می‌شود. دادهٔ واردشده باید سه رقم انگلیسی باشد.
+Open http://127.0.0.1:8002. Ensure the computer clock is correct. Near a rollover, wait for the next code. One code is accepted per slot; five invalid attempts trigger a 60-second lock. Enter exactly three ASCII digits.
 
-وضعیت فقط در حافظه و برای یک فرایند نگهداری می‌شود و با راه‌اندازی مجدد پاک می‌شود. همگام‌سازی ساعت، ماندگاری، اتصال به پرداخت و امنیت تولیدی در این نمونه وجود ندارد.
+State exists only in one process's memory and is lost on restart. Clock synchronization, persistence, real payments and production security are not implemented.
