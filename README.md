@@ -86,7 +86,7 @@ The simulated embedded prototype uses an ESP32 DevKit C v4, a DS1307 real-time c
 | --- | --- |
 | [Wokwi circuit and firmware](https://github.com/AmiraliRanj/Kairos/blob/esp32-prototype/experiments/kairos-wokwi/README.md) | Simulated prototype; self-test and display previously observed |
 | [Local experiment validator](https://github.com/AmiraliRanj/Kairos/blob/esp32-prototype/experiments/kairos-validator/README.md) | Separate validator for the Wokwi contract and public key |
-| [OLED card presentation](https://github.com/AmiraliRanj/Kairos/blob/codex/kairos-card-view/experiments/kairos-card-view/README.md) | Presentation variant; execution and hidden components have not been verified in Wokwi |
+| [OLED card presentation](https://github.com/AmiraliRanj/Kairos/blob/kairos-card-view/experiments/kairos-card-view/README.md) | Presentation variant; execution and hidden components have not been verified in Wokwi |
 | [Hardware compatibility reference](https://github.com/AmiraliRanj/Kairos/blob/esp32-prototype/docs/ESP32_PROTOTYPE_REFERENCE.md) | Proposed DS3231-based device for the software contract; not an implemented device |
 
 No physical card, secure element, hardware key provisioning, Wi-Fi or BLE provisioning, or authenticated clock synchronization is implemented. An ESP32 or simulator should not be treated as secure hardware.
@@ -183,7 +183,7 @@ The [ESP32 prototype branch](https://github.com/AmiraliRanj/Kairos/tree/esp32-pr
 | [Cryptographic protocol](CRYPTO_PROTOCOL.md) | Authoritative software provisioning and code format |
 | [Threat model](THREAT_MODEL.md) | Assets, assumptions, threats, and explicit limitations |
 | [Compatibility contract and vectors](https://github.com/AmiraliRanj/Kairos/blob/esp32-prototype/docs/EMBEDDED_COMPATIBILITY.md) | Portable software-code contract and public synthetic fixtures |
-| [Kairos specification draft](https://github.com/AmiraliRanj/Kairos/blob/codex/kairos-card-view/docs/KAIROS_SPEC_V1_FA.md) | Proposed scope, open decisions, and acceptance criteria |
+| [Kairos specification draft](https://github.com/AmiraliRanj/Kairos/blob/kairos-card-view/docs/KAIROS_SPEC_V1_FA.md) | Proposed scope, open decisions, and acceptance criteria |
 | [Project history](https://github.com/AmiraliRanj/Kairos/blob/esp32-prototype/docs/PROJECT_HISTORY_FA.md) | Implemented stages and recorded observations |
 | [Wireless authenticator research](https://github.com/AmiraliRanj/Kairos/blob/esp32-prototype/docs/WIRELESS_AUTHENTICATOR_FA.md) | Proposed provisioning and interception research; not implemented |
 
