@@ -19,6 +19,13 @@ def test_issuer_root_redirects_to_card_administration(issuer):
     assert response.headers["location"] == "/admin/cards"
 
 
+@pytest.mark.parametrize("path", ["/admin", "/admin/cards", "/pay"])
+def test_issuer_pages_use_english_left_to_right(issuer, path):
+    response = issuer.get(path)
+    assert response.status_code == 200
+    assert '<html lang="en" dir="ltr">' in response.text
+
+
 def test_first_status_refresh_and_subsequent_throttling(tmp_path, issuer, monkeypatch):
     _, package, _ = issue_and_activate(issuer)
     path = tmp_path / "state.json"
@@ -46,7 +53,7 @@ def test_first_status_refresh_and_subsequent_throttling(tmp_path, issuer, monkey
         assert len(calls) == 2
 
 
-@pytest.mark.parametrize("code", ["۱۲۳", "١٢٣", "12a", "1234", "12", "", "123\n", 123])
+@pytest.mark.parametrize("code", ["\u06f1\u06f2\u06f3", "\u0661\u0662\u0663", "12a", "1234", "12", "", "123\n", 123])
 def test_invalid_cvv_format_is_controlled(issuer, db_path, code):
     issued, package, _ = issue_and_activate(issuer)
     response = issuer.post("/api/pay", json=payment_payload(issued, package, code))

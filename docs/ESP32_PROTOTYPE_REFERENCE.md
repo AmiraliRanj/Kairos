@@ -1,154 +1,47 @@
-# مرجع سخت‌افزار نمونهٔ آموزشی ESP32
+# ESP32 educational hardware reference
 
-این سند یک مرجع طراحی برای نمایشگر کد پویای آموزشی است. در این مرحله هیچ
-firmware، BLE، QR، روش provisioning یا تغییر در پروتکل فعال‌سازی تعریف نشده
-است. این یک کارت بانکی، وسیلهٔ پرداخت یا طراحی تولیدی نیست.
+This document describes a future device compatible with the **software** issuer's dynamic-code contract. It does not specify firmware, BLE, QR, a provisioning method, or an activation-protocol change. It is not a payment card or production design. The existing [Wokwi experiment](../experiments/kairos-wokwi/README.md) instead uses DS1307, a 30-second independent contract, and a public synthetic key.
 
-## هدف نمونهٔ v1
+## Proposed device
 
-ماژول روی نمایشگر OLED فقط کد سه‌رقمی و شمارش‌معکوس slot را نشان می‌دهد. در
-نمایش آزمایشی، صادرکنندهٔ Python همان کد را مستقل محاسبه و در مسیر پرداخت
-محلی اعتبارسنجی می‌کند.
+The device would obtain UTC Unix time from a DS3231 RTC, compute the existing 60-second `dcvv-v1` code locally on an ESP32 and show it on an SSD1306. A person would manually enter the displayed code at the fictional local gateway. The device would not communicate with the gateway. Future authenticated provisioning has not been designed; USB/serial is not an approved final transport.
 
-```mermaid
-flowchart LR
-  subgraph Device[نمونهٔ رومیزی محلی]
-    RTC[DS3231 RTC\nUTC Unix time]
-    MCU[ESP32\nمحاسبهٔ محلی کد]
-    OLED[SSD1306 OLED\nنمایش کد و شمارش‌معکوس]
-    RTC -->|I²C| MCU
-    MCU -->|I²C| OLED
-  end
+| Component | Purpose | Notes |
+| --- | --- | --- |
+| ESP32 DevKit with ESP32-WROOM | Computation and I2C | Confirm the exact board and pinout. |
+| DS3231 / DS3231M breakout | UTC time and battery backup | Typically more accurate than the ESP32 internal clock. |
+| SSD1306 I2C 128×64 OLED | Code, countdown and status | Common addresses: 0x3c or 0x3d. |
+| CR2032 compatible with the breakout | RTC backup | Connect only to the RTC backup input. |
+| Stable USB 5 V / 500 mA supply | DevKit power | Radio operation can draw peak current. |
+| Breadboard and short wires | Local wiring | Use common ground. |
 
-  Issuer[صادرکنندهٔ Python\nکلید کارت مستقل] -->|فقط در طراحی آینده:\nprovisioning احراز هویت‌شده| Device
-  Device -->|سه رقم توسط کاربر وارد می‌شود| Gateway[درگاه پرداخت محلی]
-  Gateway -->|محاسبهٔ مستقل HMAC| Issuer
-```
+## Reference connections
 
-مرز مهم: نمایشگر هیچ ارتباطی با درگاه پرداخت ندارد. کاربر فقط سه رقم نمایشگر
-را وارد می‌کند. ارتباط provisioning آینده هنوز طراحی نشده و USB/serial انتخاب
-نهایی آن نیست.
+| Net | ESP32 DevKit | DS3231 | SSD1306 |
+| --- | --- | --- | --- |
+| 3V3 | 3V3 | VCC | VCC |
+| GND | GND | GND | GND |
+| I2C SDA | GPIO21 | SDA | SDA |
+| I2C SCL | GPIO22 | SCL | SCL |
+| RTC backup | — | VBAT to compatible battery | — |
 
-## قطعات پیشنهادی
+DS3231 normally uses address 0x68. This is a breadboard reference, not a PCB-ready schematic. ESP32 GPIO is 3.3 V only: some RTC breakout boards pull SDA/SCL to their supply voltage. Supply the modules at 3.3 V only if their specific modules support it, or use an appropriate level shifter. Avoid duplicate pull-ups; if none are present, provide one suitable pair such as 4.7 kΩ to 3.3 V. Consider 100 nF decoupling near each breakout and approximately 10 µF bulk capacitance near 3V3. Disconnect USB before rewiring or replacing the battery.
 
-| قطعه | نمونهٔ مناسب برای prototype | نقش | یادداشت |
-|---|---|---|---|
-| MCU | ESP32 DevKit با ماژول ESP32-WROOM | اجرای منطق، I²C و نمایش | برد دقیق و pinout آن را قبل از سیم‌کشی بررسی کنید. |
-| ساعت | DS3231 / DS3231M breakout | نگهداری UTC و backup باتری | DS3231 معمولاً دقت بهتری از ساعت داخلی ESP32 دارد. |
-| نمایشگر | SSD1306، I²C، 128×64، 0.96 inch | نمایش ۳ رقم، slot و وضعیت | آدرس رایج `0x3C` است؛ بعضی بردها `0x3D` هستند. |
-| باتری پشتیبان | CR2032 مطابق نوع breakout | حفظ زمان DS3231 هنگام قطع تغذیه | فقط به ورودی backup همان برد وصل شود. |
-| تغذیه | USB پایدار حداقل 5 V / 500 mA به DevKit | تغذیهٔ برد توسعه | ESP32 هنگام رادیو ممکن است جریان پیک داشته باشد. |
-| سیم و بردبورد | سیم کوتاه و زمین مشترک | اتصال آزمایشگاهی | برای ارائه از سیم‌های کوتاه استفاده کنید. |
+## Time and code contract
 
-## مدار منطقی و سیم‌کشی مرجع
-
-این تخصیص برای DevKitهای رایج ESP32 است و یک PCB-ready schematic نیست:
+The future device must follow [the existing compatibility contract](EMBEDDED_COMPATIBILITY.md) and its public synthetic vectors. The authoritative implementation remains `dynamic_code.py`:
 
 ```text
-USB 5 V ──> ESP32 DevKit (رگولاتور روی برد)
-                    │ 3V3
-         ┌──────────┼─────────────────────┐
-         │          │                     │
-       DS3231     SSD1306              GND مشترک
-       VCC 3V3    VCC 3V3               همهٔ GNDها
-       SDA ───────────── GPIO21 (SDA)
-       SCL ───────────── GPIO22 (SCL)
-       GND ───────────── GND
-       VBAT <── CR2032 (فقط DS3231)
+slot = floor(UTC Unix seconds / 60)
+message = "dcvv-v1" || 0x00 || UTF8(card_id) || 0x00 || uint64_be(slot)
+code = HMAC-SHA256(card_secret, message) → HOTP truncation → mod 1000
+display = exactly three ASCII digits, including leading zeroes
 ```
 
-| Net | ESP32 DevKit | DS3231 | SSD1306 | نکته |
-|---|---:|---:|---:|---|
-| `3V3` | `3V3` | `VCC` | `VCC` | هر دو ماژول باید I²C با سطح 3.3 V داشته باشند. |
-| `GND` | `GND` | `GND` | `GND` | زمین مشترک اجباری است. |
-| `I2C_SDA` | `GPIO21` | `SDA` | `SDA` | گذرگاه مشترک. |
-| `I2C_SCL` | `GPIO22` | `SCL` | `SCL` | گذرگاه مشترک. |
-| `RTC_BACKUP` | — | `VBAT` | — | فقط باتری DS3231. |
+Show the countdown to the next slot. If the RTC is absent or time invalid, show `CLOCK SET REQUIRED` and no code; if not provisioned, show `NOT PROVISIONED` and no code. A new slot may coincidentally produce the same three-digit code. Do not add a timezone offset, daylight saving, Persian digits, or adjacent acceptance windows to this contract.
 
-آدرس‌های I²C مورد انتظار:
+## Trust and pre-power checks
 
-| وسیله | آدرس 7-bit |
-|---|---:|
-| DS3231 | `0x68` |
-| SSD1306 | معمولاً `0x3C`؛ در برخی بردها `0x3D` |
+ESP32 flash is not a secure element; malware or physical access may expose a key. The RTC is not a trusted time source, and clock tampering and synchronization need a separate design. BLE, QR, authenticated provisioning and device trust are not yet selected or implemented. The software X25519 protocol does not define hardware provisioning. No real payment network is involved.
 
-## ایمنی سطح ولتاژ
-
-GPIOهای ESP32 فقط **3.3 V** هستند. بسیاری از breakoutهای DS3231 ارزان، pull-up
-I²C را به VCC وصل می‌کنند؛ اگر آن‌ها را با 5 V تغذیه کنید، ممکن است SDA/SCL با
-5 V بالا کشیده شوند و به ESP32 آسیب بزنند.
-
-- DS3231 و OLED را فقط با `3V3` تغذیه کنید، مگر این‌که level shifter مناسب
-  اضافه شده باشد.
-- اگر ماژول‌ها pull-up ایمن خودشان را دارند، pull-up موازی دیگری اضافه نکنید.
-- اگر هیچ pull-up ایمنی روی گذرگاه نیست، تنها یک جفت مقاومت 4.7 kΩ از SDA و
-  SCL به `3V3` اضافه کنید.
-- یک خازن 100 nF نزدیک هر breakout و یک خازن bulk حدود 10 µF نزدیک ورودی 3V3
-  برای prototype توصیه می‌شود.
-- هنگام سیم‌کشی یا تعویض باتری، USB را جدا کنید.
-
-## قرارداد زمانی و کد
-
-منطق دستگاه آینده باید دقیقاً قرارداد موجود را پیاده کند؛ منبع قابل اجرا Python
-در `dynamic_code.py` و بردارهای عمومی در `dynamic_code_vectors.json` هستند.
-
-```text
-timestamp = Unix seconds in UTC from DS3231
-slot      = floor(timestamp / 60)
-message   = "dcvv-v1" || 0x00 || UTF-8(card_id) || 0x00 || uint64_be(slot)
-code      = HMAC-SHA256(card_secret, message) → HOTP truncation → mod 1000
-display   = exactly three ASCII digits, left-padded with zeroes
-```
-
-رفتار نمایش پیشنهادی:
-
-| حالت | OLED |
-|---|---|
-| زمان معتبر | سه رقم درشت + `NN s` تا slot بعدی |
-| زمان نامعتبر یا RTC حاضر نیست | `CLOCK SET REQUIRED`، بدون کد |
-| دادهٔ دستگاه provision نشده | `NOT PROVISIONED`، بدون کد |
-| عبور از مرز 60 ثانیه | محاسبه و نمایش کد slot جدید |
-
-دستگاه نباید زمان محلی، daylight saving، رقم فارسی، یا window قبلی/بعدی را به
-منطق قرارداد اضافه کند. نمایشگر ممکن است در دو slot متوالی به‌طور تصادفی کد
-یکسان نشان دهد؛ این برخورد طبیعی فضای سه‌رقمی است.
-
-## توالی نمایش آزمایشی
-
-```mermaid
-sequenceDiagram
-  participant RTC as DS3231
-  participant ESP as ESP32
-  participant OLED as SSD1306
-  participant User as کاربر
-  participant Pay as درگاه محلی
-  participant Issuer as صادرکننده Python
-
-  RTC->>ESP: UTC Unix seconds
-  ESP->>ESP: slot و HMAC محلی
-  ESP->>OLED: ۳ رقم + شمارش‌معکوس
-  User->>Pay: شمارهٔ خیالی، انقضا، مبلغ، ۳ رقم
-  Pay->>Issuer: درخواست پرداخت محلی
-  Issuer->>Issuer: محاسبهٔ مستقل HMAC
-  Issuer-->>Pay: APPROVED یا DECLINED
-```
-
-## مرزهای امنیتی نمونه
-
-- ESP32 استاندارد secure element نیست؛ کلید کارت روی flash آن در برابر مهاجم
-  دارای دسترسی فیزیکی یا malware مقاوم تلقی نمی‌شود.
-- DS3231 منبع زمان است، نه ریشهٔ اعتماد. تنظیم یا tamper زمان باید در طراحی
-  آینده مشخص شود.
-- Bluetooth، QR و provisioning احراز هویت‌شده هنوز پیاده یا انتخاب نشده‌اند.
-- پروتکل فعلی فقط انتقال X25519 در نسخهٔ نرم‌افزاری را تعریف می‌کند. طراحی
-  provisioning دستگاه نیاز به milestone و بازبینی مستقل دارد.
-- این نمونه به Visa، Mastercard، Shaparak یا هیچ شبکهٔ پرداختی وصل نمی‌شود.
-
-## چک‌لیست پیش از روشن‌کردن prototype
-
-1. برد و هر دو I²C module را با مولتی‌متر بررسی کنید؛ `VCC` و `GND` جابه‌جا نباشند.
-2. فقط 3.3 V روی SDA و SCL وجود داشته باشد.
-3. آدرس‌های `0x68` و `0x3C/0x3D` با I²C scan تأیید شوند.
-4. ساعت DS3231 با UTC تنظیم و پس از قطع USB آزمایش شود.
-5. ابتدا فقط بردبورد؛ قبل از PCB یا بدنه، تست دما و پایداری انجام شود.
-6. پیش از firmware، بردارهای `docs/dynamic_code_vectors.json` روی دستگاه پاس شوند.
+Before a physical prototype: verify board and module pinouts and polarity; confirm SDA/SCL do not exceed 3.3 V; scan for I2C addresses 0x68 and 0x3c/0x3d; set the RTC to UTC and test backup behavior; test temperature and stability on a breadboard before PCB work; and pass the published synthetic vectors on-device. Follow the actual component datasheets and module specifications.

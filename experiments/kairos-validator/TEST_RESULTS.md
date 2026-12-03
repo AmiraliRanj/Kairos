@@ -1,15 +1,15 @@
-# نتایج آزمون دستی Kairos
+# Kairos manual test results
 
-تاریخ: ۲۰۲۶-۱۲-۰۲، محیط Wokwi و اعتبارسنج محلی روی 127.0.0.1:8002.
+Date: 2026-12-02. Environment: Wokwi and the local validator on 127.0.0.1:8002.
 
-| سناریو | مشاهده | نتیجه |
-|---|---|---|
-| کد جاری نمایشگر | پذیرفته شد | موفق |
-| ارسال مجدد همان کد در همان بازه | پیام «این بازه قبلاً استفاده شده است» | موفق |
-| پنج تلاش نامعتبر متوالی | چهار پیام نامعتبر و سپس پیام قفل | موفق |
-| ارسال کد قدیمی پس از انتظار برای پایان قفل | پیام نامعتبر | موفق |
-| کد جدید نمایشگر پس از پایان قفل | پذیرفته شد | موفق |
+| Scenario | Observation | Result |
+| --- | --- | --- |
+| Current display code | Accepted | Pass |
+| Same code again in the same slot | Already used | Pass |
+| Five consecutive incorrect attempts | Four invalid responses, then locked | Pass |
+| Old code after waiting for lockout | Invalid | Pass |
+| New display code after lockout | Accepted | Pass |
 
-آزمایش دستی زمان دقیق آزاد شدن قفل یا لحظهٔ دقیق تغییر بازه را اندازه‌گیری نکرد؛ آزمون خودکار مرزهای ۶۰ ثانیه و بازهٔ ۳۰ ثانیه‌ای را بررسی می‌کند. آزمون‌های `test_validator_wokwi.py`: سه مورد موفق.
+Manual tests did not measure the exact unlock instant or exact rollover boundary. Automated tests cover the 60-second lock and 30-second slot boundaries; three tests passed at the time of this record.
 
-کلید عمومی و داده‌ها مصنوعی هستند. وضعیت اعتبارسنج فقط در حافظه و برای یک فرایند نگهداری می‌شود و با راه‌اندازی مجدد پاک می‌شود. تبدیل ساعت firmware به منطقهٔ زمانی تهران در تنظیم فعلی Wokwi وابسته است؛ کند شدن شبیه‌سازی نیز می‌تواند ساعت‌ها را از هم دور کند. این نتایج تأیید امنیت تولیدی یا سازگاری بانکی نیست.
+The key and data are public synthetic values. Validator state is in-memory and single-process and is reset on restart. The fixed firmware clock adjustment depends on the observed Tehran Wokwi environment; a slow simulation can drift. These observations do not establish production security or payment-network compatibility.

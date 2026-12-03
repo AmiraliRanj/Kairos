@@ -1,11 +1,11 @@
-# نمونهٔ آزمایشی Kairos در Wokwi
+# Kairos Wokwi prototype
 
-فایل‌های `sketch.ino`، `diagram.json` و `libraries.txt` را در یک پروژهٔ ESP32 در Wokwi قرار دهید. مدار شامل ESP32 DevKit C v4، نمایشگر SSD1306 با آدرس 0x3c، DS1307 و دکمهٔ GPIO27 است؛ SDA و SCL به GPIO21 و GPIO22 وصل‌اند. [پروژهٔ Wokwi مورد آزمایش](https://wokwi.com/projects/482313363015062529) ممکن است نسبت به این نسخه تغییر کند.
+Place `sketch.ino`, `diagram.json`, and `libraries.txt` in a new ESP32 project on Wokwi. The circuit uses an ESP32 DevKit C v4, an SSD1306 at 0x3c, a DS1307 RTC, and a button on GPIO27. SDA and SCL use GPIO21 and GPIO22. The [tested Wokwi project](https://wokwi.com/projects/482313363015062529) may differ from these files.
 
-پس از اجرا، Serial Monitor باید `Kairos lab self-test: PASS` و وضعیت OLED و RTC را نشان دهد. با دکمه کد و زمان باقی‌مانده نمایش داده می‌شود و نمایشگر بعد از ۱۵ ثانیه خاموش می‌شود. کلید کاملاً عمومی و مصنوعی است.
+After startup the serial monitor should report `Kairos lab self-test: PASS` and OLED and RTC status. Press the button to display the code and countdown; the display turns off after 15 seconds. The key is explicitly public and synthetic.
 
-کد سه‌رقمی، HMAC-SHA256 روی `kairos-lab-v0.1 || 00 || KAIROS-ESP32-DEMO || 00 || uint64_be(slot)` و slot سی‌ثانیه‌ای است؛ این نمونه TOTP استاندارد یا CVV بانکی نیست. [اعتبارسنج محلی](../kairos-validator/README.md) برای همین قرارداد طراحی شده است.
+The three-digit demo code uses HMAC-SHA256 over `kairos-lab-v0.1 || 00 || KAIROS-ESP32-DEMO || 00 || uint64_be(slot)` with a 30-second slot. It is not standard TOTP or a banking CVV. The [local validator](../kairos-validator/README.md) implements this separate contract.
 
-## محدودیت زمان
+## Clock limitations
 
-نسخهٔ فعلی برای محیط آزمایش مشاهده‌شده، زمان محلی تهران را با کسر ثابت ۳:۳۰ به UTC تبدیل می‌کند. اگر منطقهٔ زمانی رایانه، زمان ورودی RTC یا شیوهٔ مقداردهی Wokwi متفاوت باشد این فرض نادرست می‌شود. کند شدن یا توقف شبیه‌سازی نیز می‌تواند ساعت آن را از رایانه دور کند. این راه‌حل همگام‌سازی امن یا عمومی نیست. در سخت‌افزار واقعی DS1307 معمولاً با ۵ ولت کار می‌کند؛ پیش از اتصال واقعی، سطح ولتاژ I²C و مدار تبدیل سطح را بررسی کنید. این فایل‌ها برای شبیه‌سازی‌اند.
+For the observed test environment, the firmware subtracts a fixed 03:30 offset to convert Tehran local RTC time to UTC. This assumption is wrong if the computer timezone, RTC initialization or Wokwi behavior differs. A slow or paused simulation can also drift from the computer clock. This is not a general or secure time-synchronization method. A physical DS1307 typically uses 5 V; check I2C voltage levels and level shifting before real hardware use. These files are for simulation.

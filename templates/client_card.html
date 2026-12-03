@@ -1,28 +1,28 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>کارت مجازی محلی</title><link rel="stylesheet" href="/static/app.css">
+  <title>Local virtual card</title><link rel="stylesheet" href="/static/app.css">
 </head>
 <body class="client-bg">
   <main class="client-shell">
-    <div class="page-heading"><div><span class="eyebrow">VIRTUAL CARD</span><h1>کارت مشتری</h1></div><span class="lab-badge">LOCAL CRYPTO LAB</span></div>
+    <div class="page-heading"><div><span class="eyebrow">VIRTUAL CARD</span><h1>Customer card</h1></div><span class="lab-badge">LOCAL CRYPTO LAB</span></div>
     {% if card %}
     <section class="virtual-card" id="virtual-card">
       <div class="card-top"><span>LAB/9999</span><span class="status {{ card.status }}" id="card-status">{{ card.status }}</span></div>
       <div class="chip" aria-hidden="true"></div>
       <div class="card-number" dir="ltr" id="card-number">{{ card.card_number }}</div>
-      <div class="card-meta"><div><small>دارنده</small><strong id="card-name">{{ card.full_name }}</strong></div><div><small>انقضا</small><strong dir="ltr" id="card-expiry">{{ '%02d'|format(card.expiry_month) }}/{{ card.expiry_year }}</strong></div></div>
-      <div class="cvv-panel"><div><small>رمز پویای محلی</small><strong dir="ltr" id="dynamic-cvv">{{ card.dynamic_cvv }}</strong></div><div class="countdown"><span id="seconds-remaining">{{ card.seconds_remaining }}</span><small>ثانیه</small></div></div>
+      <div class="card-meta"><div><small>Cardholder</small><strong id="card-name">{{ card.full_name }}</strong></div><div><small>Expiry</small><strong dir="ltr" id="card-expiry">{{ '%02d'|format(card.expiry_month) }}/{{ card.expiry_year }}</strong></div></div>
+      <div class="cvv-panel"><div><small>Local dynamic code</small><strong dir="ltr" id="dynamic-cvv">{{ card.dynamic_cvv }}</strong></div><div class="countdown"><span id="seconds-remaining">{{ card.seconds_remaining }}</span><small>seconds</small></div></div>
       <div class="card-state-message" id="card-state-message" {% if card.status == 'active' %}hidden{% endif %}>
-        {% if card.status == 'revoked' %}این کارت توسط صادرکننده لغو شده است.{% elif card.status == 'locked' %}این کارت موقتاً قفل شده است.{% endif %}
+        {% if card.status == 'revoked' %}This card has been revoked by the issuer.{% elif card.status == 'locked' %}This card is temporarily locked.{% endif %}
       </div>
     </section>
-    <p class="security-note">کد در پردازش محلی کارت محاسبه می‌شود؛ این مرورگر فقط مقدار نمایشی جاری را می‌بیند.</p>
+    <p class="security-note">The local card process calculates the code; the browser receives only the current display value.</p>
     {% else %}
     <section class="panel activation-empty">
-      <span class="eyebrow">NOT ACTIVATED</span><h2>هنوز کارتی روی این کلاینت نیست</h2>
-      <p>توکن یک‌بارمصرف را از صفحه صدور بگیرید و در همین رایانه اجرا کنید:</p>
+      <span class="eyebrow">NOT ACTIVATED</span><h2>No card is activated on this client</h2>
+      <p>Obtain a one-time token from the issuer and run this command on this computer:</p>
       <code dir="ltr">python client.py activate ACTIVATION_TOKEN</code>
     </section>
     {% endif %}

@@ -37,14 +37,14 @@ MAX_FAILED_ATTEMPTS = 5
 LOCK_SECONDS = 60
 ACTIVATION_TTL_SECONDS = 600
 REASON_MESSAGES = {
-    "APPROVED": "پرداخت آزمایشی تأیید شد.",
-    "INVALID_CARD": "اطلاعات کارت آزمایشی معتبر نیست.",
-    "INVALID_EXPIRY": "تاریخ انقضا معتبر نیست.",
-    "INVALID_DYNAMIC_CVV": "رمز پویای واردشده معتبر نیست.",
-    "CARD_PENDING_ACTIVATION": "کارت هنوز فعال نشده است.",
-    "CARD_LOCKED": "کارت موقتاً قفل است؛ کمی بعد دوباره تلاش کنید.",
-    "CARD_REVOKED": "این کارت لغو شده است.",
-    "MALFORMED_REQUEST": "درخواست پرداخت ساختار معتبری ندارد.",
+    "APPROVED": "Demo payment approved.",
+    "INVALID_CARD": "Invalid demo card details.",
+    "INVALID_EXPIRY": "Invalid expiry date.",
+    "INVALID_DYNAMIC_CVV": "Invalid dynamic code.",
+    "CARD_PENDING_ACTIVATION": "The card has not been activated.",
+    "CARD_LOCKED": "The card is temporarily locked; try again later.",
+    "CARD_REVOKED": "This card has been revoked.",
+    "MALFORMED_REQUEST": "Malformed payment request.",
 }
 
 
@@ -83,7 +83,7 @@ def _now() -> int:
 def _clean_name(value: str, field_name: str) -> str:
     cleaned = " ".join(value.strip().split())
     if not cleaned or len(cleaned) > 50 or any(ord(char) < 32 for char in cleaned):
-        raise ValueError(f"{field_name} نامعتبر است")
+        raise ValueError(f"Invalid {field_name}")
     return cleaned
 
 
@@ -114,13 +114,13 @@ def _expiry(validity_years: int, now: int) -> tuple[int, int]:
 
 def mask_card_number(card_number: str | None) -> str:
     if not card_number or len(card_number) < 8:
-        return "نامشخص"
+        return "Unknown"
     return f"{card_number[:4]} •••• •••• {card_number[-4:]}"
 
 
 def issue_card(db_path: Path, payload: IssueCardRequest, now: int) -> dict[str, Any]:
-    first_name = _clean_name(payload.first_name, "نام")
-    last_name = _clean_name(payload.last_name, "نام خانوادگی")
+    first_name = _clean_name(payload.first_name, "first name")
+    last_name = _clean_name(payload.last_name, "last name")
     expiry_month, expiry_year = _expiry(payload.validity_years, now)
     card_secret = secrets.token_bytes(CARD_SECRET_BYTES)
     raw_token = secrets.token_bytes(32)
@@ -181,7 +181,7 @@ def issue_card(db_path: Path, payload: IssueCardRequest, now: int) -> dict[str, 
 
 def activate_card(db_path: Path, payload: ActivationRequest, now: int) -> dict[str, str]:
     if payload.protocol_version != PROTOCOL_VERSION:
-        raise HTTPException(status_code=400, detail={"code": "UNSUPPORTED_PROTOCOL", "message": "نسخه پروتکل پشتیبانی نمی‌شود."})
+        raise HTTPException(status_code=400, detail={"code": "UNSUPPORTED_PROTOCOL", "message": "Unsupported protocol version."})
     try:
         raw_token = b64url_decode(payload.activation_token, expected_length=32, field="activation token")
         client_public_raw = b64url_decode(payload.client_public_key, expected_length=32, field="client public key")
@@ -195,14 +195,14 @@ def activate_card(db_path: Path, payload: ActivationRequest, now: int) -> dict[s
             (token_hash,),
         ).fetchone()
         if activation is None:
-            raise HTTPException(status_code=404, detail={"code": "ACTIVATION_TOKEN_INVALID", "message": "توکن فعال‌سازی معتبر نیست."})
+            raise HTTPException(status_code=404, detail={"code": "ACTIVATION_TOKEN_INVALID", "message": "Invalid activation token."})
         if activation["consumed_at"] is not None:
-            raise HTTPException(status_code=409, detail={"code": "ACTIVATION_TOKEN_CONSUMED", "message": "توکن قبلاً مصرف شده است."})
+            raise HTTPException(status_code=409, detail={"code": "ACTIVATION_TOKEN_CONSUMED", "message": "Activation token already used."})
         if int(activation["expires_at"]) <= now:
-            raise HTTPException(status_code=410, detail={"code": "ACTIVATION_TOKEN_EXPIRED", "message": "توکن فعال‌سازی منقضی شده است."})
+            raise HTTPException(status_code=410, detail={"code": "ACTIVATION_TOKEN_EXPIRED", "message": "Activation token expired."})
         card = db.execute("SELECT * FROM cards WHERE card_id = ?", (activation["card_id"],)).fetchone()
         if card is None or card["status"] != "pending_activation":
-            raise HTTPException(status_code=409, detail={"code": "CARD_NOT_PENDING", "message": "کارت آماده فعال‌سازی نیست."})
+            raise HTTPException(status_code=409, detail={"code": "CARD_NOT_PENDING", "message": "Card is not pending activation."})
         try:
             card_secret = b64url_decode(card["card_secret_b64"], expected_length=32, field="stored card secret")
             package = {
@@ -226,7 +226,7 @@ def activate_card(db_path: Path, payload: ActivationRequest, now: int) -> dict[s
                 provisioning_package=package,
             )
         except ProtocolError as exc:
-            raise HTTPException(status_code=400, detail={"code": "INVALID_CLIENT_KEY", "message": "کلید عمومی کلاینت پذیرفته نشد."}) from exc
+            raise HTTPException(status_code=400, detail={"code": "INVALID_CLIENT_KEY", "message": "Client public key rejected."}) from exc
         db.execute("UPDATE activation_tokens SET consumed_at = ? WHERE activation_id = ? AND consumed_at IS NULL", (now, activation["activation_id"]))
         db.execute(
             """
@@ -399,7 +399,7 @@ def create_app(db_path: str | Path = DB_PATH, now_fn: Callable[[], int] = _now) 
         initialize(resolved_db_path)
         yield
 
-    application = FastAPI(title="آزمایشگاه محلی کارت پویا", version="1.0.0", lifespan=lifespan)
+    application = FastAPI(title="Local Dynamic Card Lab", version="1.0.0", lifespan=lifespan)
     application.state.db_path = resolved_db_path
     application.state.now_fn = now_fn
     application.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
@@ -415,7 +415,7 @@ def create_app(db_path: str | Path = DB_PATH, now_fn: Callable[[], int] = _now) 
                 status_code=422,
                 content={"approved": False, "reason_code": "MALFORMED_REQUEST", "message": REASON_MESSAGES["MALFORMED_REQUEST"], "reference_id": None},
             )
-        return JSONResponse(status_code=422, content={"detail": "ساختار درخواست معتبر نیست."})
+        return JSONResponse(status_code=422, content={"detail": "Malformed request."})
 
     @application.get("/health")
     def health() -> dict[str, Any]:
@@ -491,7 +491,7 @@ def create_app(db_path: str | Path = DB_PATH, now_fn: Callable[[], int] = _now) 
         with transaction(resolved_db_path, immediate=True) as db:
             result = db.execute("UPDATE cards SET status = 'revoked', locked_until = 0 WHERE card_id = ?", (card_id,))
             if result.rowcount == 0:
-                raise HTTPException(status_code=404, detail="کارت پیدا نشد.")
+                raise HTTPException(status_code=404, detail="Card not found.")
         return RedirectResponse(url="/admin/cards", status_code=303)
 
     @application.get("/admin", response_class=HTMLResponse)

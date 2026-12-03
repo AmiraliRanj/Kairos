@@ -20,7 +20,7 @@ def vector_document() -> dict:
         ("after-rollover", ascending, "CARD-TEST", 1700000040),
         ("same-slot-last-second", ascending, "CARD-TEST", 1700000099),
         ("other-card", ascending, "CARD-OTHER", 1700000040),
-        ("utf8-card", ascending, "CARD-آزمایش", 1700000040),
+        ("utf8-card", ascending, "CARD-\u0622\u0632\u0645\u0627\u06cc\u0634", 1700000040),
         ("other-key", bytes(reversed(ascending)), "CARD-TEST", 1700000040),
         ("epoch-zero", bytes(32), "CARD-EPOCH", 0),
         ("slot-over-uint32", ascending, "CARD-TEST", 4294967296 * 60),

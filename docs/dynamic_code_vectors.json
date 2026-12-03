@@ -62,7 +62,7 @@
     {
       "name": "utf8-card",
       "card_secret_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-      "card_id": "CARD-آزمایش",
+      "card_id": "CARD-\u0622\u0632\u0645\u0627\u06cc\u0634",
       "timestamp_unix_seconds": 1700000040,
       "expected_slot": 28333334,
       "expected_message_hex": "646376762d763100434152442dd8a2d8b2d985d8a7db8cd8b4000000000001b05516",
