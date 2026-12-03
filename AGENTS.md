@@ -354,7 +354,7 @@ Must support:
 - approved state
 - controlled decline states
 - reference ID
-- Persian RTL responsive design
+- English responsive design
 - explicit local simulation label
 
 ### Issuer dashboard

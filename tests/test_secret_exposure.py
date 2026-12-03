@@ -58,7 +58,7 @@ def test_client_browser_receives_only_safe_card_view_and_refreshes_revocation(tm
     assert len(browser_json.json()["dynamic_cvv"]) == 3
     assert browser_json.json()["status"] == "revoked"
     assert "status revoked" in browser_html.text
-    assert "این کارت توسط صادرکننده لغو شده است" in browser_html.text
+    assert "This card has been revoked by the issuer" in browser_html.text
 
 
 def test_client_does_not_fetch_current_code_from_issuer_source() -> None:
